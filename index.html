@@ -107,6 +107,9 @@ body{background:#fff}
 .page:not(.hidden){display:block!important}
 .item{break-inside:avoid}
 }
+
+/* Smart Lab 2.0 */
+:root{--bg:#f1f5f7;--navy:#10394b;--teal:#087f79;--line:#dce7eb}body{font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.65}header{padding:28px max(20px,calc((100% - 1280px)/2));background:linear-gradient(120deg,#102f43,#087f79)}header h1{font-size:28px}.wrap{max-width:1280px}.panel,.stat,.tile{border-radius:18px;box-shadow:0 4px 18px #123b5008}.stat{border-top:3px solid var(--teal)}.stat b{font-size:32px}.nav{background:var(--card);padding:10px;border-radius:18px}.nav button{background:transparent;padding:13px}.nav button.active{background:var(--navy)}.tile:hover{border-color:var(--teal);transform:translateY(-2px)}.tile{transition:.15s}.btn,button{min-height:40px}.primary{background:var(--teal)}input,select,textarea{font-size:16px}button:focus-visible,input:focus-visible{outline:3px solid #c5a46d;outline-offset:2px}.report-table{width:100%;border-collapse:collapse;font-size:13px}.report-table th,.report-table td{padding:9px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.report-table th{background:#10394b;color:white}.report-table tr:nth-child(even){background:#edf5f5}.table-wrap{overflow:auto}.progress{height:10px;background:#dce7eb;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#087f79}.dark{--bg:#10232e;--card:#183541;--ink:#e7f1f4;--muted:#b1c5ce;--line:#34515e;--navy:#23546a}.dark .item,.dark input,.dark select,.dark textarea{background:var(--card);color:var(--ink)}.dark .empty,.dark .report-table tr:nth-child(even){background:var(--bg)}.dark #cloudBar{background:var(--card)}.dark .stat b{color:#71d5ca}@media(max-width:760px){header h1{font-size:23px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nav button{font-size:13px;padding:9px}.row>*{min-width:0}.panel{padding:13px}.stat b{font-size:26px}.wrap{padding:10px}.actions button{flex:1}.report-table{min-width:540px}}@media print{.stats,.no-print{display:none!important}body{color:#111;background:white}.report-table{min-width:0}.table-wrap{overflow:visible}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -114,6 +117,9 @@ body{background:#fff}
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
 
 <body>
@@ -182,7 +188,7 @@ body{background:#fff}
 <button data-page="stock">📦 المخزون</button>
 <button data-page="loss">🧾 محاضر الفقد والكسر</button>
 <button data-page="openclose">🔐 فتح وإغلاق المختبر</button>
-<button data-page="reports">📊 التقارير والطباعة</button>
+<button data-page="settings">⚙ الإعدادات</button><button data-page="reports">📊 التقارير والطباعة</button>
 </nav>
 
 <section class="content">
@@ -201,7 +207,7 @@ body{background:#fff}
 <div class="tile" data-go="reports"><span class="ico">📊</span><strong>التقارير</strong><span class="muted">السجلات والطباعة</span></div>
 </div>
 
-<h3>آخر التحضيرات</h3>
+<h3>مؤشرات الأداء</h3><div id="metrics"></div><h3>آخر التحضيرات</h3>
 <div class="list" id="recent"></div>
 <p class="source">تنبيه: محتوى التجارب الظاهر أمثلة تعليمية أولية وليس حصرًا رسميًا لكل تجارب كتب 1448هـ.</p>
 </div>
@@ -213,7 +219,7 @@ body{background:#fff}
 <div><label>السنة</label><select id="planYear"><option value="السنة الأولى المشتركة">أول ثانوي</option><option value="السنة الثانية – المسار العام">ثاني ثانوي</option><option value="السنة الثالثة – المسار العام">ثالث ثانوي</option></select></div>
 <div><label>الفصل الدراسي</label><select id="planTerm"><option>الفصل الأول</option><option>الفصل الثاني</option></select></div>
 </div>
-<h3>المقررات العلمية ذات الصلة</h3>
+<h3>الخطة التنفيذية</h3><form id="planForm"><div class="row"><div><label>الأسبوع</label><input id="week" type="number" min="1" max="30" required></div><div><label>المادة</label><select id="planSubject"></select></div></div><label>التجربة / النشاط</label><input id="planActivity" required><label>ملاحظات</label><textarea id="planNotes"></textarea><button class="btn primary">إضافة للخطة</button></form><div id="planRows" class="list"></div><h3>المقررات العلمية ذات الصلة</h3>
 <div class="list" id="courses"></div>
 <p class="source">المصدر المرجعي: دليل الخطط الدراسية – وزارة التعليم. لا تُثبت خطة تفصيلية أو تجربة على أنها رسمية دون مطابقتها مع نسخة المقرر المعتمدة.</p>
 <a href="https://www.moe.gov.sa/ar/education/general-education/study-plans" rel="noopener" target="_blank">فتح صفحة الخطط الدراسية بوزارة التعليم ↗</a>
@@ -328,7 +334,7 @@ body{background:#fff}
 <input accept=".xlsx,.xls,.docx,.pdf,.csv,.txt,.tsv,.json,.xml,.html,.htm" id="stockImportFile" type="file"/>
 <button class="btn secondary" onclick="importStockFile()" type="button">استيراد المخزون</button>
 </div>
-<h3>سجل الأصناف</h3>
+<h3>سجل الأصناف والجرد</h3><input id="stockSearch" placeholder="بحث في المخزون" oninput="render()"><label class="check"><input type="checkbox" id="lowOnly" onchange="render()">عرض الأصناف الناقصة فقط</label>
 <div class="list" id="stockList"></div>
 </div>
 
@@ -382,15 +388,14 @@ body{background:#fff}
 </div>
 
 <div class="panel page hidden" id="reports">
-<h2>التقارير والطباعة</h2>
+<h2>مركز التقارير والتصدير</h2><div class="no-print"><label>نوع التقرير</label><select id="reportType" onchange="previewReport()"><option value="preps">التحضير اليومي</option><option value="plans">الخطط الدراسية</option><option value="experiments">التجارب العملية</option><option value="stock">المخزون والجرد</option><option value="lossReports">الفقد والكسر</option><option value="openCloseLogs">فتح وإغلاق المختبر</option></select><div class="row"><div><label>من تاريخ</label><input type="date" id="fromDate" onchange="previewReport()"></div><div><label>إلى تاريخ</label><input type="date" id="toDate" onchange="previewReport()"></div></div><label>بحث / مادة / صف</label><input id="reportQuery" oninput="previewReport()"><div class="actions" id="formats"></div></div><div id="reportPreview"></div>
 <div class="row">
 <div class="stat"><b id="rTotal">0</b><span>إجمالي التحضيرات</span></div>
 <div class="stat"><b id="rComplete">0</b><span>تم التجهيز</span></div>
 </div>
-<h3>سجل التحضير</h3>
-<div class="list" id="reportList"></div>
+<div class="hidden" id="reportList"></div>
 <div class="actions no-print">
-<button class="btn primary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+<button class="btn primary" onclick="exportReport('pdf')">🖨️ طباعة / حفظ PDF</button>
 <button class="btn secondary" id="exportBtn">⬇️ تصدير نسخة البيانات JSON</button>
 <label>استعادة نسخة احتياطية سابقة</label>
 <input accept="application/json" id="importFile" type="file"/>
@@ -398,10 +403,10 @@ body{background:#fff}
 <p class="source">البيانات محفوظة محليًا ومزامنة مع السحابة عند تسجيل الدخول. يُنصح بالاحتفاظ بنسخة احتياطية دورية.</p>
 </div>
 
-</section>
+<div class="panel page hidden" id="settings"><h2>هوية المدرسة والإعدادات</h2><form id="settingsForm"><label>اسم المدرسة</label><input id="schoolName" required><label>إدارة التعليم</label><input id="educationName"><label>العام الدراسي</label><input id="academicYear"><label>محضر المختبر</label><input id="labOwner"><label>مدير المدرسة</label><input id="principal"><label>الشعار (PNG / JPEG)</label><input id="logoFile" type="file" accept="image/png,image/jpeg"><label class="check"><input id="darkMode" type="checkbox">الوضع الليلي</label><button class="btn primary">حفظ الإعدادات</button></form></div></section>
 </div>
 
-<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 0.5</div>
+<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.0</div>
 </main>
 
 <script>
@@ -424,7 +429,7 @@ const DATA_KEYS=[
 'experiments',
 'removedExperiments',
 'lossReports',
-'openCloseLogs'
+'openCloseLogs','plans','settings'
 ];
 
 let currentUser=null;
@@ -434,222 +439,17 @@ let syncQueue=Promise.resolve();
 
 const $=id=>document.getElementById(id);
 
-const get=(k,d=[])=>{
-try{
-const v=JSON.parse(localStorage.getItem('lab_'+k));
-return v===null||v===undefined?d:v;
-}catch{return d}
-};
-
-function put(k,v){
-localStorage.setItem('lab_'+k,JSON.stringify(v));
-
-if(currentUser&&cloudReady){
-queueCloudSave(k,v);
-}
-}
-
-function setCloudStatus(msg){
-$('cloudStatus').textContent=msg;
-}
-
-function showLogin(show){
-$('loginScreen').style.display=show?'flex':'none';
-}
-
-function loginMessage(msg,type=''){
-$('loginMessage').textContent=msg;
-$('loginMessage').className=type;
-}
-
-function queueCloudSave(key,value){
-if(!currentUser||!cloudReady)return;
-
-syncQueue=syncQueue.then(async()=>{
-try{
-const {error}=await supabaseClient
-.from('lab_data')
-.upsert({
-user_id:currentUser.id,
-data_key:key,
-data_value:value,
-updated_at:new Date().toISOString()
-},{onConflict:'user_id,data_key'});
-
-if(error)throw error;
-
-setCloudStatus('☁️ تمت المزامنة');
-}catch(e){
-console.error('Cloud save error:',e);
-setCloudStatus('⚠️ تعذر حفظ التغيير في السحابة');
-}
-});
-}
-
-function normalizeText(v){
-return String(v??'').trim().toLowerCase();
-}
-
-function mergeArrays(key,local,remote){
-local=Array.isArray(local)?local:[];
-remote=Array.isArray(remote)?remote:[];
-
-if(key==='completed'||key==='removedExperiments'){
-return [...new Set([...remote,...local])];
-}
-
-if(key==='stock'){
-const result=[...remote];
-
-for(const x of local){
-const match=result.find(y=>
-normalizeText(y.name)===normalizeText(x.name)&&
-normalizeText(y.type||'')===normalizeText(x.type||'')&&
-normalizeText(y.unit||'')===normalizeText(x.unit||'')
-);
-
-if(match){
-/* لا نجمع الكميات تلقائيًا كي لا تتكرر الكميات عند أول مزامنة */
-match.qty=Math.max(Number(match.qty)||0,Number(x.qty)||0);
-match.min=Math.max(Number(match.min)||0,Number(x.min)||0);
-}else{
-result.push(x);
-}
-}
-return result;
-}
-
-const result=[...remote];
-const keys=new Set(result.map(x=>x.id||JSON.stringify(x)));
-
-for(const x of local){
-const k=x.id||JSON.stringify(x);
-if(!keys.has(k)){
-result.push(x);
-keys.add(k);
-}
-}
-return result;
-}
-
-function localHasData(key){
-const v=get(key,[]);
-return Array.isArray(v)&&v.length>0;
-}
-
-/* =========================================================
-   المزامنة الأولية
-   ========================================================= */
-
-async function initialCloudSync(){
-if(!currentUser)return;
-
-cloudReady=false;
-setCloudStatus('⏳ جاري تحميل البيانات السحابية...');
-
-try{
-const {data,error}=await supabaseClient
-.from('lab_data')
-.select('data_key,data_value')
-.eq('user_id',currentUser.id);
-
-if(error)throw error;
-
-const remote={};
-(data||[]).forEach(row=>remote[row.data_key]=row.data_value);
-
-for(const key of DATA_KEYS){
-const local=get(key,[]);
-const cloud=remote[key];
-
-if(cloud===undefined){
-if(localHasData(key)){
-await saveCloudDirect(key,local);
-}
-}else{
-const merged=mergeArrays(key,local,cloud);
-localStorage.setItem('lab_'+key,JSON.stringify(merged));
-
-if(JSON.stringify(merged)!==JSON.stringify(cloud)){
-await saveCloudDirect(key,merged);
-}
-}
-}
-
-cloudReady=true;
-setCloudStatus('☁️ متصل — البيانات متزامنة');
-render();
-
-}catch(e){
-console.error('Initial sync error:',e);
-cloudReady=false;
-setCloudStatus('⚠️ تعذر الاتصال بالسحابة — البيانات المحلية محفوظة');
-}
-}
-
-async function saveCloudDirect(key,value){
-const {error}=await supabaseClient
-.from('lab_data')
-.upsert({
-user_id:currentUser.id,
-data_key:key,
-data_value:value,
-updated_at:new Date().toISOString()
-},{onConflict:'user_id,data_key'});
-
-if(error)throw error;
-}
-
-async function syncNow(){
-if(!currentUser){
-alert('سجل الدخول أولاً.');
-return;
-}
-
-if(syncBusy)return;
-syncBusy=true;
-$('syncBtn').disabled=true;
-setCloudStatus('⏳ جاري المزامنة...');
-
-try{
-await syncQueue;
-
-const {data,error}=await supabaseClient
-.from('lab_data')
-.select('data_key,data_value')
-.eq('user_id',currentUser.id);
-
-if(error)throw error;
-
-const remote={};
-(data||[]).forEach(row=>remote[row.data_key]=row.data_value);
-
-for(const key of DATA_KEYS){
-const local=get(key,[]);
-const cloud=remote[key];
-
-if(cloud===undefined){
-await saveCloudDirect(key,local);
-}else{
-const merged=mergeArrays(key,local,cloud);
-localStorage.setItem('lab_'+key,JSON.stringify(merged));
-await saveCloudDirect(key,merged);
-}
-}
-
-setCloudStatus('☁️ تمت المزامنة بنجاح');
-render();
-alert('تمت مزامنة البيانات بنجاح.');
-}catch(e){
-console.error(e);
-setCloudStatus('⚠️ فشلت المزامنة');
-alert('تعذر إتمام المزامنة. تحقق من الاتصال بالإنترنت.');
-}finally{
-syncBusy=false;
-$('syncBtn').disabled=false;
-}
-}
-
+const cacheKey=k=>'lab_v2_'+(currentUser?.id||'guest')+'_'+k;
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(cacheKey(k)))??d}catch{return d}};
+let baseline={}, dirty=new Set();
+function put(k,v){if(!currentUser)return;localStorage.setItem(cacheKey(k),JSON.stringify(v));dirty.add(k);localStorage.setItem(cacheKey('dirty'),JSON.stringify([...dirty]));if(cloudReady)queueCloudSave(k);}
+function setCloudStatus(msg){$('cloudStatus').textContent=msg;}
+function showLogin(show){$('loginScreen').style.display=show?'flex':'none';}
+function loginMessage(msg,type=''){$('loginMessage').textContent=msg;$('loginMessage').className=type;}
+function queueCloudSave(k){const uid=currentUser.id;syncQueue=syncQueue.then(async()=>{if(currentUser?.id!==uid)return;try{await saveCloudDirect(k,get(k));setCloudStatus('متصل — البيانات متزامنة')}catch(e){setCloudStatus('تعذر الحفظ أو يوجد تعارض — التغييرات محفوظة محلياً');console.error(e)}});}
+async function saveCloudDirect(k,v){const uid=currentUser.id;const {data,error}=await supabaseClient.from('lab_data').select('data_value,updated_at').eq('user_id',uid).eq('data_key',k).maybeSingle();if(error)throw error;if(JSON.stringify(data?.data_value??null)!==JSON.stringify(baseline[k]??null))throw Error('تعارض بيانات');const payload={user_id:uid,data_key:k,data_value:v,updated_at:new Date().toISOString()};let result;if(data){result=await supabaseClient.from('lab_data').update(payload).eq('user_id',uid).eq('data_key',k).eq('updated_at',data.updated_at).select('data_key');}else{result=await supabaseClient.from('lab_data').insert(payload).select('data_key');}if(result.error||!result.data?.length)throw result.error||Error('تعارض');baseline[k]=JSON.parse(JSON.stringify(v));if(JSON.stringify(get(k))===JSON.stringify(v)){dirty.delete(k);localStorage.setItem(cacheKey('dirty'),JSON.stringify([...dirty]));}localStorage.setItem(cacheKey('baseline'),JSON.stringify(baseline));}
+async function initialCloudSync(){if(!currentUser)return;cloudReady=false;baseline=get('baseline',{});dirty=new Set(get('dirty',[]));loadState();render();try{const {data,error}=await supabaseClient.from('lab_data').select('data_key,data_value').eq('user_id',currentUser.id);if(error)throw error;const remote=Object.fromEntries((data||[]).map(r=>[r.data_key,r.data_value]));for(const k of DATA_KEYS){if(dirty.has(k)){await saveCloudDirect(k,get(k));}else{baseline[k]=remote[k]??null;localStorage.setItem(cacheKey(k),JSON.stringify(remote[k]??[]));}}localStorage.setItem(cacheKey('baseline'),JSON.stringify(baseline));cloudReady=true;loadState();render();setCloudStatus('متصل — البيانات متزامنة');}catch(e){console.error(e);setCloudStatus('تعذر المزامنة أو يوجد تعارض — احتفظ بنسخة JSON');}}
+async function syncNow(){if(syncBusy||!currentUser)return;syncBusy=true;try{await syncQueue;await initialCloudSync()}finally{syncBusy=false}}
 /* =========================================================
    تسجيل الدخول والخروج
    ========================================================= */
@@ -679,7 +479,7 @@ const {data,error}=await Promise.race([loginPromise,timeoutPromise]);
 if(error)throw error;
 if(!data||!data.user)throw new Error('لم يتم استلام بيانات الحساب.');
 
-currentUser=data.user;
+currentUser=data.user;loadState();
 loginMessage('تم تسجيل الدخول بنجاح.','success');
 showLogin(false);
 render();
@@ -712,8 +512,9 @@ if(e.key==='Enter')$('loginBtn').click();
 $('logoutBtn').onclick=async()=>{
 if(!confirm('هل تريد تسجيل الخروج؟'))return;
 
+await syncQueue;
 cloudReady=false;
-currentUser=null;
+currentUser=null;loadState();render();
 
 await supabaseClient.auth.signOut();
 showLogin(true);
@@ -776,7 +577,7 @@ const {data,error}=await supabaseClient.auth.getSession();
 if(error)throw error;
 
 if(data.session){
-currentUser=data.session.user;
+currentUser=data.session.user;loadState();
 showLogin(false);
 render();
 initialCloudSync().catch(e=>{console.error(e);setCloudStatus('⚠️ تعذر مزامنة البيانات — بيانات الجهاز محفوظة');});
@@ -803,8 +604,6 @@ removedExperiments=get('removedExperiments',[]),
 lossReports=get('lossReports',[]).map(({witness,...report})=>report),
 openCloseLogs=get('openCloseLogs',[]);
 
-put('lossReports',lossReports);
-
 let experiments=[
 {n:'الكشف عن الأحماض والقواعد',s:'الكيمياء',y:'السنة الأولى المشتركة',t:'نموذج إثرائي',tools:'ورق تباع الشمس أو كاشف معتمد، أوعية صغيرة، قطارات، نظارات واقية.'},
 {n:'قياس الكثافة',s:'الفيزياء',y:'السنة الأولى المشتركة',t:'نموذج إثرائي',tools:'ميزان، مخبار مدرج، عينات آمنة، ماء.'},
@@ -816,6 +615,7 @@ let experiments=[
 {n:'خصائص الصخور والمعادن',s:'علوم الأرض والفضاء',y:'السنة الثالثة – المسار العام',t:'نموذج إثرائي',tools:'عينات معروفة وآمنة، عدسة مكبرة، بطاقات تصنيف.'}
 ];
 
+const baseExperiments=experiments.slice();
 experiments.push(...customExperiments);
 experiments=experiments.filter(e=>!removedExperiments.includes(expKey(e)));
 
@@ -942,12 +742,12 @@ $('expList').innerHTML=experiments
 $('prepList').innerHTML=preps.map(p=>prepCard(p)).join('')||'<div class="empty">لا توجد تحضيرات.</div>';
 $('reportList').innerHTML=$('prepList').innerHTML;
 
-$('stockList').innerHTML=stock.map((x,i)=>`
+$('stockList').innerHTML=stock.map((x,i)=>({x,i})).filter(({x})=>(!$('lowOnly').checked||Number(x.qty)<=Number(x.min))&&JSON.stringify(x).includes($('stockSearch').value)).map(({x,i})=>`
 <div class="item">
 <strong>${esc(x.name)} <span class="tag">${esc(x.type)}</span></strong>
-<p class="muted">الكمية: ${x.qty} ${esc(x.unit)} · حد التنبيه: ${x.min}</p>
+<p class="muted">الكمية: ${esc(x.qty)} ${esc(x.unit)} · حد التنبيه: ${esc(x.min)}</p>
 ${x.qty<=x.min?'<span class="tag danger">كمية منخفضة</span>':''}
-<button class="btn secondary" onclick="delStock(${i})">حذف الصنف</button>
+<button class="btn secondary" onclick="editStock(${i})">تعديل / جرد</button><button class="btn secondary" onclick="delStock(${i})">حذف الصنف</button>
 </div>`
 ).join('')||'<div class="empty">لم تتم إضافة أصناف للمخزون.</div>';
 
@@ -961,8 +761,8 @@ return `<div class="item">
 <span class="muted">${esc(p.date)} · ${esc(p.term)} · ${esc(p.year)} · ${esc(p.subject)} · الحصة ${esc(p.period)}</span>
 <p class="muted">${esc(p.materials||'لا توجد تفاصيل مواد')}</p>
 <div class="actions no-print">
-<button class="secondary" onclick="toggleDone('${p.id}')">${completed.includes(p.id)?'إلغاء التأكيد':'تأكيد التجهيز'}</button>
-<button class="secondary" onclick="delPrep('${p.id}')">حذف</button>
+<button class="secondary" onclick="toggleDone(decodeURIComponent('${encodeURIComponent(String(p.id)).replace(/'/g,'%27')}'))">${completed.includes(p.id)?'إلغاء التأكيد':'تأكيد التجهيز'}</button>
+<button class="secondary" onclick="delPrep(decodeURIComponent('${encodeURIComponent(String(p.id)).replace(/'/g,'%27')}'))">حذف</button>
 </div>
 </div>`
 }
@@ -975,7 +775,7 @@ window.useExp=i=>{
 let e=experiments[i];
 $('pName').value=e.n;
 $('pYear').value=e.y;
-setSubjectOptions('pSubject',e.y,subjectForLegacy(e.s,e.y));
+$('pTerm').value=e.term||'الفصل الأول';setSubjectOptions('pSubject',e.y,subjectForLegacy(e.s,e.y),$('pTerm').value);
 $('pMaterials').value=e.tools;
 page('prep');
 };
@@ -1054,7 +854,7 @@ render();
 };
 
 window.delPrep=id=>{
-preps=preps.filter(x=>x.id!==id);
+if(!confirm("حذف التحضير؟"))return;preps=preps.filter(x=>x.id!==id);
 completed=completed.filter(x=>x!==id);
 put('preps',preps);
 put('completed',completed);
@@ -1062,7 +862,7 @@ render();
 };
 
 window.delStock=i=>{
-stock.splice(i,1);
+if(!confirm("حذف الصنف؟"))return;stock.splice(i,1);
 put('stock',stock);
 render();
 };
@@ -1317,6 +1117,8 @@ let data=JSON.parse(await f.text());
 if(!Array.isArray(data.preps)||!Array.isArray(data.stock))
 throw new Error('invalid');
 
+if(!confirm('ستستبدل النسخة الحالية. هل تتابع؟'))return;
+plans=Array.isArray(data.plans)?data.plans:plans;settings={...settings,...(data.settings||{})};put("plans",plans);put("settings",settings);applySettings();
 preps=data.preps;
 stock=data.stock;
 completed=Array.isArray(data.completed)?data.completed:[];
@@ -1667,6 +1469,27 @@ alert('تعذر الاستيراد: '+e.message+'\nPDF المصوّر يحتاج
 }
 }
 
+let plans=[],settings={};
+const defaults={school:'ثانوية عبادة بن الصامت بصعبان',education:'تعليم عسير',year:'1448–1449هـ',owner:'',principal:'',logo:'',dark:false};
+function loadState(){preps=get('preps');stock=get('stock');completed=get('completed');customExperiments=get('experiments');removedExperiments=get('removedExperiments');lossReports=get('lossReports');openCloseLogs=get('openCloseLogs');plans=get('plans');settings={...defaults,...get('settings',{})};experiments=baseExperiments.concat(customExperiments).filter(e=>!removedExperiments.includes(expKey(e)));applySettings();}
+function applySettings(){document.body.classList.toggle('dark',!!settings.dark);document.querySelector('header p').textContent=[settings.school,settings.education,settings.year].join(' · ');for(const [id,k] of Object.entries({schoolName:'school',educationName:'education',academicYear:'year',labOwner:'owner',principal:'principal'}))$(id).value=settings[k]||'';$('darkMode').checked=!!settings.dark;}
+$('settingsForm').onsubmit=async e=>{e.preventDefault();const f=$('logoFile').files[0];if(f){if(!['image/png','image/jpeg'].includes(f.type)||f.size>500000)return alert('اختر صورة PNG أو JPEG أقل من 500 كيلوبايت');settings.logo=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});}for(const [id,k] of Object.entries({schoolName:'school',educationName:'education',academicYear:'year',labOwner:'owner',principal:'principal'}))settings[k]=$(id).value;settings.dark=$('darkMode').checked;put('settings',settings);applySettings();render();};
+$('planForm').onsubmit=e=>{e.preventDefault();plans.push({id:crypto.randomUUID(),week:$('week').value,year:$('planYear').value,term:$('planTerm').value,subject:$('planSubject').value,activity:$('planActivity').value,notes:$('planNotes').value});put('plans',plans);$('planActivity').value='';$('planNotes').value='';render();};
+window.editPlan=i=>{const p=plans[i];const a=prompt('النشاط',p.activity);if(a===null||!a.trim())return;const n=prompt('الملاحظات',p.notes);if(n===null)return;p.activity=a.trim();p.notes=n;put('plans',plans);render();};
+window.deletePlan=i=>{if(confirm('حذف بند الخطة؟')){plans.splice(i,1);put('plans',plans);render()}};
+window.editStock=i=>{const x=stock[i];const q=prompt('الكمية الفعلية بعد الجرد',x.qty);if(q===null||q.trim()===''||!Number.isFinite(+q)||+q<0)return;const m=prompt('حد التنبيه',x.min);if(m===null||m.trim()===''||!Number.isFinite(+m)||+m<0)return;x.qty=+q;x.min=+m;x.lastCount=new Date().toLocaleDateString('en-CA');put('stock',stock);render();};
+const originalRender=render;render=function(){originalRender();const done=preps.filter(p=>completed.includes(p.id)).length;const percent=preps.length?Math.round(done/preps.length*100):0;$('metrics').innerHTML=`<p>إنجاز التحضيرات: ${percent}%</p><div class="progress"><span style="width:${percent}%"></span></div><p>أصناف منخفضة: ${stock.filter(x=>+x.qty<=+x.min).length} · بنود الخطة: ${plans.length} · المحاضر: ${lossReports.length+openCloseLogs.length}</p>`;setSubjectOptions('planSubject',$('planYear').value,$('planSubject').value,$('planTerm').value);$('planRows').innerHTML=plans.map((p,i)=>({p,i})).filter(({p})=>p.year===$('planYear').value&&p.term===$('planTerm').value).map(({p,i})=>`<div class="item"><strong>الأسبوع ${esc(p.week)} · ${esc(p.subject)}</strong>${esc(p.activity)}<p>${esc(p.notes)}</p><button class="btn secondary" onclick="editPlan(${i})">تعديل</button> <button class="btn secondary" onclick="deletePlan(${i})">حذف</button></div>`).join('')||'<div class="empty">لا توجد بنود لهذه الخطة</div>';previewReport();};
+const schemas={preps:[['date','التاريخ'],['year','الصف'],['term','الفصل'],['subject','المادة'],['name','التجربة'],['period','الحصة'],['groups','المجموعات'],['materials','الأدوات'],['notes','ملاحظات'],['status','الحالة']],plans:[['week','الأسبوع'],['year','الصف'],['term','الفصل'],['subject','المادة'],['activity','النشاط'],['notes','ملاحظات']],experiments:[['n','التجربة'],['s','المادة'],['y','الصف'],['term','الفصل'],['tools','الأدوات']],stock:[['name','اسم الصنف'],['type','التصنيف'],['qty','الكمية'],['unit','الوحدة'],['min','حد التنبيه'],['expiry','الصلاحية'],['lastCount','آخر جرد']],lossReports:[['date','التاريخ'],['type','النوع'],['item','الصنف'],['qty','الكمية'],['subject','القسم'],['place','المكان'],['details','التفاصيل'],['action','الإجراء'],['reporter','المحرر']],openCloseLogs:[['date','التاريخ'],['time','الوقت'],['type','الإجراء'],['term','الفصل'],['condition','الحالة'],['responsible','المسؤول'],['equipment','الأجهزة'],['notes','الملاحظات']]};
+function reportData(){const k=$('reportType').value;const source={preps:preps.map(p=>({...p,status:completed.includes(p.id)?'تم التجهيز':'قيد التجهيز'})),plans,experiments,stock,lossReports,openCloseLogs}[k];const q=$('reportQuery').value.trim(),a=$('fromDate').value,b=$('toDate').value;return {title:$('reportType').selectedOptions[0].textContent,headers:schemas[k].map(x=>x[1]),rows:source.filter(x=>(!q||JSON.stringify(x).includes(q))&&(!x.date||((!a||x.date>=a)&&(!b||x.date<=b)))).map(x=>schemas[k].map(([key])=>String(x[key]??'')))};}
+function reportMarkup(d){return `<div dir="rtl" style="text-align:center"><p>المملكة العربية السعودية · وزارة التعليم</p>${/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(settings.logo||'')?`<img src="${settings.logo}" width="80" alt="شعار المدرسة">`:''}<p>${esc(settings.education)} · ${esc(settings.school)}</p><h2>${esc(d.title)}</h2><p>${esc(settings.year)} · عدد السجلات: ${d.rows.length}</p></div><div class="table-wrap"><table class="report-table"><thead><tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin-top:35px">محضر المختبر: ${esc(settings.owner||'................')}　 مدير المدرسة: ${esc(settings.principal||'................')}</p>`;}
+function previewReport(){$('reportPreview').innerHTML=reportMarkup(reportData());}
+function reportHTML(d){return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(d.title)}</title><style>body{font-family:Tahoma,Arial;padding:20px;color:#10394b}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #b7c9ce;padding:8px;text-align:right;overflow-wrap:anywhere}th{background:#10394b;color:white}tr:nth-child(even){background:#edf5f5}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:12mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>${reportMarkup(d)}</html>`;}
+function downloadFile(content,name,type){const blob=content instanceof Blob?content:new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+const csvCell=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
+async function exportReport(format){try{const d=reportData(),name=d.title;const html=reportHTML(d);if(format==='pdf'){const w=window.open('','_blank');if(!w)return alert('اسمح بالنوافذ المنبثقة');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);return;}if(format==='html')return downloadFile(html,name+'.html','text/html');if(format==='csv')return downloadFile('\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'),name+'.csv','text/csv;charset=utf-8');if(format==='xlsx'){const ws=XLSX.utils.aoa_to_sheet([[settings.school],[d.title],d.headers,...d.rows]);ws['!cols']=d.headers.map(()=>({wch:23}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:2+d.rows.length,c:d.headers.length-1}})};const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'التقرير');return XLSX.writeFile(wb,name+'.xlsx');}if(format==='docx'){const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType}=docx;const para=(t,b=false)=>new Paragraph({bidirectional:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:t,bold:b,rightToLeft:true})]});const table=new Table({width:{size:100,type:WidthType.PERCENTAGE},visuallyRightToLeft:true,rows:[d.headers,...d.rows].map((r,i)=>new TableRow({tableHeader:i===0,children:r.map(v=>new TableCell({shading:{fill:i===0?'DCEBEA':i%2?'FFFFFF':'F0F5F5'},children:[para(v,i===0)]}))}))});const doc=new Document({sections:[{properties:{page:{size:{orientation:'landscape'}}},children:[para(settings.school,true),para(name,true),para(settings.year),table,para('محضر المختبر: '+settings.owner+'    مدير المدرسة: '+settings.principal)]}]});return downloadFile(await Packer.toBlob(doc),name+'.docx');}if(format==='pptx'){const p=new PptxGenJS();p.layout='LAYOUT_WIDE';for(let i=0;i<Math.max(1,d.rows.length);i+=5){const slide=p.addSlide();slide.addText(name,{x:.4,y:.25,w:12.4,h:.5,fontSize:24,bold:true,color:'10394B',align:'right',rtlMode:true});slide.addText(settings.school,{x:.4,y:.8,w:12.4,h:.35,fontSize:14,align:'right',rtlMode:true});slide.addTable([d.headers,...d.rows.slice(i,i+5)],{x:.4,y:1.4,w:12.4,fontSize:11,align:'right',rtlMode:true,border:{pt:.5,color:'C8D9DE'},fill:'EDF5F5',autoPage:true});}return p.writeFile({fileName:name+'.pptx'});}if(format==='png'||format==='jpg'){const el=$('reportPreview');const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,windowWidth:1200,onclone:doc=>{const e=doc.getElementById('reportPreview');e.style.width='1100px';e.style.color='#10394b';e.querySelectorAll('.table-wrap').forEach(x=>x.style.overflow='visible');}});return canvas.toBlob(b=>downloadFile(b,name+'.'+format),format==='png'?'image/png':'image/jpeg',.95);}if(format==='zip'){const z=new JSZip();z.file(name+'.html',html);z.file(name+'.csv','\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'));z.file('backup.json',JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,get(k)])),null,2));return downloadFile(await z.generateAsync({type:'blob'}),name+'.zip');}}catch(e){console.error(e);alert('تعذر التصدير. تحقق من الاتصال وتحميل المكتبات.');}}
+$('formats').innerHTML=['pdf','docx','xlsx','pptx','png','jpg','csv','html','zip'].map(f=>`<button class="btn secondary" onclick="exportReport('${f}')">${f.toUpperCase()}</button>`).join('');
+$('exportBtn').onclick=()=>downloadFile(JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,get(k)])),null,2),'lab-backup.json','application/json');
+
 /* =========================================================
    بدء التشغيل
    ========================================================= */
@@ -1678,6 +1501,7 @@ $('pDate').value=new Date().toISOString().slice(0,10);
 $('lDate').value=new Date().toISOString().slice(0,10);
 $('ocDate').value=new Date().toISOString().slice(0,10);
 
+loadState();
 render();
 startApp();
 </script>
