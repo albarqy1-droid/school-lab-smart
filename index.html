@@ -325,7 +325,7 @@ body{background:#fff}
 <div><label>الوحدة</label><input id="iUnit" placeholder="قطعة، عبوة، لتر..."/></div>
 </div>
 <div class="row">
-<div><label>حد التنبيه عند النقص</label><input id="iMin" min="0" type="number" value="1"/></div>
+
 </div>
 <button class="btn primary" type="submit">إضافة إلى المخزون</button>
 </form>
@@ -336,7 +336,7 @@ body{background:#fff}
 <input accept=".xlsx,.xls,.docx,.pdf,.csv,.txt,.tsv,.json,.xml,.html,.htm" id="stockImportFile" type="file"/>
 <button class="btn secondary" onclick="importStockFile()" type="button">استيراد المخزون</button>
 </div>
-<h3>سجل الأصناف والجرد</h3><input id="stockSearch" placeholder="بحث في المخزون" oninput="render()"><label class="check"><input type="checkbox" id="lowOnly" onchange="render()">عرض الأصناف الناقصة فقط</label>
+<h3>سجل الأصناف والجرد</h3><input id="stockSearch" placeholder="بحث في المخزون" oninput="render()">
 <div class="list" id="stockList"></div>
 </div>
 
@@ -408,10 +408,10 @@ body{background:#fff}
 <div class="panel page hidden" id="settings"><h2>هوية المدرسة والإعدادات</h2><form id="settingsForm"><label>اسم المدرسة</label><input id="schoolName" required><label>إدارة التعليم</label><input id="educationName"><label>العام الدراسي</label><input id="academicYear"><label>محضر المختبر</label><input id="labOwner"><label>مدير المدرسة</label><input id="principal"><label>الشعار (PNG / JPEG)</label><input id="logoFile" type="file" accept="image/png,image/jpeg"><label class="check"><input id="darkMode" type="checkbox">الوضع الليلي</label><button class="btn primary">حفظ الإعدادات</button></form></div></section>
 </div>
 
-<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.6</div>
+<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.7</div>
 </main>
 
-<dialog id="stockEditor" style="width:min(440px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card);color:var(--ink)"><form id="stockEditForm"><h2>تعديل بيانات الصنف</h2><label for="editStock_name">اسم الصنف</label><input id="editStock_name" required><label for="editStock_type">التصنيف</label><input id="editStock_type" list="stockTypes" required><datalist id="stockTypes"><option>أجهزة</option><option>زجاجيات</option><option>مواد كيميائية</option><option>أدوات عامة</option><option>معدات سلامة</option></datalist><label for="editStock_qty">الكمية</label><input id="editStock_qty" type="number" min="0" step="any" required><label for="editStock_unit">الوحدة</label><input id="editStock_unit"><label for="editStock_min">حد التنبيه</label><input id="editStock_min" type="number" min="0" step="any" required><div class="actions"><button class="btn primary" type="submit">حفظ التعديلات</button><button class="btn secondary" type="button" id="stockEditCancel">إلغاء</button></div></form></dialog>
+<dialog id="stockEditor" style="width:min(440px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card);color:var(--ink)"><form id="stockEditForm"><h2>تعديل بيانات الصنف</h2><label for="editStock_name">اسم الصنف</label><input id="editStock_name" required><label for="editStock_type">التصنيف</label><input id="editStock_type" list="stockTypes" required><datalist id="stockTypes"><option>أجهزة</option><option>زجاجيات</option><option>مواد كيميائية</option><option>أدوات عامة</option><option>معدات سلامة</option></datalist><label for="editStock_qty">الكمية</label><input id="editStock_qty" type="number" min="0" step="any" required><label for="editStock_unit">الوحدة</label><input id="editStock_unit"><div class="actions"><button class="btn primary" type="submit">حفظ التعديلات</button><button class="btn secondary" type="button" id="stockEditCancel">إلغاء</button></div></form></dialog>
 <script>
 /* =========================================================
    إعداد Supabase
@@ -750,12 +750,12 @@ $('expList').innerHTML=experiments
 $('prepList').innerHTML=preps.map(p=>prepCard(p)).join('')||'<div class="empty">لا توجد تحضيرات.</div>';
 $('reportList').innerHTML=$('prepList').innerHTML;
 
-$('stockList').innerHTML=sortedStockEntries().filter(({x})=>(!$('lowOnly').checked||Number(x.qty)<=Number(x.min))&&JSON.stringify(x).includes($('stockSearch').value)).map(({x,i},j,entries)=>`
+$('stockList').innerHTML=sortedStockEntries().filter(({x})=>JSON.stringify(x).includes($('stockSearch').value)).map(({x,i},j,entries)=>`
 ${j===0||stockCategory(entries[j-1].x)!==stockCategory(x)?`<h3 class="stock-group">${esc(stockCategory(x))}</h3>`:''}
 <div class="item">
 <strong>${esc(x.name)} <span class="tag">${esc(x.type)}</span></strong>
-<p class="muted">الكمية: ${esc(x.qty)} ${esc(x.unit)} · حد التنبيه: ${esc(x.min)}</p>
-${x.qty<=x.min?'<span class="tag danger">كمية منخفضة</span>':''}
+<p class="muted">الكمية: ${esc(x.qty)} ${esc(x.unit)}</p>
+
 <button class="btn secondary" onclick="editStock(${i})">تعديل الصنف / جرد</button><button class="btn secondary" onclick="delStock(${i})">حذف الصنف</button>
 </div>`
 ).join('')||'<div class="empty">لم تتم إضافة أصناف للمخزون.</div>';
@@ -1057,13 +1057,12 @@ stock.push({
 name:$('iName').value.trim(),
 type:$('iType').value,
 qty:+$('iQty').value,
-unit:$('iUnit').value.trim(),
-min:+$('iMin').value
+unit:$('iUnit').value.trim()
 });
 
 put('stock',stock);
 e.target.reset();
-$('iMin').value=1;
+
 render();
 };
 
@@ -1402,14 +1401,13 @@ name:n,
 type:importPick(r,['التصنيف','النوع','الفئة'])||'أدوات عامة',
 qty:Number(qtyText)||0,
 unit:importPick(r,['الوحده','وحده القياس','الوحدة'])||'قطعة',
-min:Number(String(importPick(r,['حد التنبيه','الحد الادنى','اقل كمية'])||1).replace(/[^0-9.\-]/g,''))||0,
 expiry:importPick(r,['الصلاحيه','تاريخ الصلاحيه'])||''
 });
 }
 }
 
 if(!add.length)
-throw Error('لم أجد أصنافاً. اجعل الصف الأول عناوين مثل: اسم الصنف، التصنيف، الكمية، الوحدة، حد التنبيه.');
+throw Error('لم أجد أصنافاً. اجعل الصف الأول عناوين مثل: اسم الصنف، التصنيف، الكمية، الوحدة.');
 
 const preview=add.slice(0,8).map(x=>`${x.name} — ${x.qty} ${x.unit}`).join('\n');
 
@@ -1432,7 +1430,7 @@ importNorm(y.unit||'')===importNorm(x.unit)
 
 if(old){
 old.qty=(Number(old.qty)||0)+x.qty;
-if(x.min)old.min=x.min;
+
 if(x.expiry)old.expiry=x.expiry;
 merged++;
 }else{
@@ -1464,11 +1462,11 @@ $('planForm').onsubmit=e=>{e.preventDefault();plans.push({id:crypto.randomUUID()
 window.editPlan=i=>{const p=plans[i];const a=prompt('النشاط',p.activity);if(a===null||!a.trim())return;const n=prompt('الملاحظات',p.notes);if(n===null)return;p.activity=a.trim();p.notes=n;put('plans',plans);render();};
 window.deletePlan=i=>{if(confirm('حذف بند الخطة؟')){plans.splice(i,1);put('plans',plans);render()}};
 let stockEditTarget=null;
-window.editStock=i=>{const x=stock[i];if(!x)return;stockEditTarget=x;for(const k of ['name','type','qty','unit','min'])$('editStock_'+k).value=x[k]??(k==='min'?1:'');$('stockEditor').showModal();};
+window.editStock=i=>{const x=stock[i];if(!x)return;stockEditTarget=x;for(const k of ['name','type','qty','unit'])$('editStock_'+k).value=x[k]??'';$('stockEditor').showModal();};
 $('stockEditCancel').onclick=()=> $('stockEditor').close();
-$('stockEditForm').onsubmit=e=>{e.preventDefault();const i=stock.indexOf(stockEditTarget);if(i<0){$('stockEditor').close();return alert('تم تحديث المخزون. افتح الصنف مجدداً.');}const name=$('editStock_name').value.trim(),type=$('editStock_type').value.trim(),qty=$('editStock_qty').valueAsNumber,min=$('editStock_min').valueAsNumber;if(!name||!type||!Number.isFinite(qty)||!Number.isFinite(min)||qty<0||min<0)return alert('تحقق من الحقول والكميات.');const old=stock[i];stock[i]={...old,name,type,qty,unit:$('editStock_unit').value.trim(),min,...(Number(old.qty)!==qty?{lastCount:new Date().toLocaleDateString('en-CA')}: {})};put('stock',stock);$('stockEditor').close();render();};
-const originalRender=render;render=function(){originalRender();const done=preps.filter(p=>completed.includes(p.id)).length;const percent=preps.length?Math.round(done/preps.length*100):0;$('metrics').innerHTML=`<p>إنجاز التحضيرات: ${percent}%</p><div class="progress"><span style="width:${percent}%"></span></div><p>أصناف منخفضة: ${stock.filter(x=>+x.qty<=+x.min).length} · بنود الخطة: ${plans.length} · المحاضر: ${lossReports.length+openCloseLogs.length}</p>`;setSubjectOptions('planSubject',$('planYear').value,$('planSubject').value,$('planTerm').value);$('planRows').innerHTML=plans.map((p,i)=>({p,i})).filter(({p})=>p.year===$('planYear').value&&p.term===$('planTerm').value).map(({p,i})=>`<div class="item"><strong>الأسبوع ${esc(p.week)} · ${esc(p.subject)}</strong>${esc(p.activity)}<p>${esc(p.notes)}</p><button class="btn secondary" onclick="editPlan(${i})">تعديل</button> <button class="btn secondary" onclick="deletePlan(${i})">حذف</button></div>`).join('')||'<div class="empty">لا توجد بنود لهذه الخطة</div>';previewReport();};
-const schemas={preps:[['date','التاريخ'],['year','الصف'],['term','الفصل'],['subject','المادة'],['name','التجربة'],['period','الحصة'],['groups','المجموعات'],['materials','الأدوات'],['notes','ملاحظات'],['status','الحالة']],plans:[['week','الأسبوع'],['year','الصف'],['term','الفصل'],['subject','المادة'],['activity','النشاط'],['notes','ملاحظات']],experiments:[['n','التجربة'],['s','المادة'],['y','الصف'],['term','الفصل'],['tools','الأدوات']],stock:[['name','اسم الصنف'],['type','التصنيف'],['qty','الكمية'],['unit','الوحدة'],['min','حد التنبيه'],['expiry','الصلاحية'],['lastCount','آخر جرد']],lossReports:[['date','التاريخ'],['type','النوع'],['item','الصنف'],['qty','الكمية'],['subject','القسم'],['place','المكان'],['details','التفاصيل'],['action','الإجراء'],['reporter','المحرر']],openCloseLogs:[['date','التاريخ'],['time','الوقت'],['type','الإجراء'],['term','الفصل'],['condition','الحالة'],['responsible','المسؤول'],['equipment','الأجهزة'],['notes','الملاحظات']]};
+$('stockEditForm').onsubmit=e=>{e.preventDefault();const i=stock.indexOf(stockEditTarget);if(i<0){$('stockEditor').close();return alert('تم تحديث المخزون. افتح الصنف مجدداً.');}const name=$('editStock_name').value.trim(),type=$('editStock_type').value.trim(),qty=$('editStock_qty').valueAsNumber;if(!name||!type||!Number.isFinite(qty)||qty<0)return alert('تحقق من الحقول والكميات.');const old=stock[i];stock[i]={...old,name,type,qty,unit:$('editStock_unit').value.trim(),...(Number(old.qty)!==qty?{lastCount:new Date().toLocaleDateString('en-CA')}: {})};put('stock',stock);$('stockEditor').close();render();};
+const originalRender=render;render=function(){originalRender();const done=preps.filter(p=>completed.includes(p.id)).length;const percent=preps.length?Math.round(done/preps.length*100):0;$('metrics').innerHTML=`<p>إنجاز التحضيرات: ${percent}%</p><div class="progress"><span style="width:${percent}%"></span></div><p>أصناف المخزون: ${stock.length} · بنود الخطة: ${plans.length} · المحاضر: ${lossReports.length+openCloseLogs.length}</p>`;setSubjectOptions('planSubject',$('planYear').value,$('planSubject').value,$('planTerm').value);$('planRows').innerHTML=plans.map((p,i)=>({p,i})).filter(({p})=>p.year===$('planYear').value&&p.term===$('planTerm').value).map(({p,i})=>`<div class="item"><strong>الأسبوع ${esc(p.week)} · ${esc(p.subject)}</strong>${esc(p.activity)}<p>${esc(p.notes)}</p><button class="btn secondary" onclick="editPlan(${i})">تعديل</button> <button class="btn secondary" onclick="deletePlan(${i})">حذف</button></div>`).join('')||'<div class="empty">لا توجد بنود لهذه الخطة</div>';previewReport();};
+const schemas={preps:[['date','التاريخ'],['year','الصف'],['term','الفصل'],['subject','المادة'],['name','التجربة'],['period','الحصة'],['groups','المجموعات'],['materials','الأدوات'],['notes','ملاحظات'],['status','الحالة']],plans:[['week','الأسبوع'],['year','الصف'],['term','الفصل'],['subject','المادة'],['activity','النشاط'],['notes','ملاحظات']],experiments:[['n','التجربة'],['s','المادة'],['y','الصف'],['term','الفصل'],['tools','الأدوات']],stock:[['name','اسم الصنف'],['type','التصنيف'],['qty','الكمية'],['unit','الوحدة'],['expiry','الصلاحية'],['lastCount','آخر جرد']],lossReports:[['date','التاريخ'],['type','النوع'],['item','الصنف'],['qty','الكمية'],['subject','القسم'],['place','المكان'],['details','التفاصيل'],['action','الإجراء'],['reporter','المحرر']],openCloseLogs:[['date','التاريخ'],['time','الوقت'],['type','الإجراء'],['term','الفصل'],['condition','الحالة'],['responsible','المسؤول'],['equipment','الأجهزة'],['notes','الملاحظات']]};
 function uniqueReportExperiments(items){const norm=v=>String(v??'').normalize('NFKC').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/\s+/g,' ').trim();const base=e=>[norm(e.n),norm(subjectForLegacy(e.s,e.y)).replace(/^علوم الارض/,'علم الارض'),norm(e.y)].join('|');const map=new Map();const specified=new Set(items.filter(e=>e.term).map(base));for(const e of items){const b=base(e);if(!e.term&&specified.has(b))continue;const k=b+'|'+norm(e.term);const old=map.get(k);if(!old||e.custom||(!old.tools&&e.tools))map.set(k,e);}return [...map.values()];}
 function reportData(forceAll=false){const k=$('reportType').value;const source={preps:preps.map(p=>({...p,status:completed.includes(p.id)?'تم التجهيز':'قيد التجهيز'})),plans,experiments:uniqueReportExperiments(experiments).map(e=>({...e,s:subjectForLegacy(e.s,e.y)})),stock:sortedStockEntries().map(({x})=>({...x,type:stockCategory(x)})),lossReports,openCloseLogs}[k];const q=$('reportQuery').value.trim(),a=$('fromDate').value,b=$('toDate').value;return {title:$('reportType').selectedOptions[0].textContent,headers:schemas[k].map(x=>x[1]),rows:source.filter(x=>forceAll||$('allReport').checked||((!q||JSON.stringify(x).includes(q))&&(!x.date||((!a||x.date>=a)&&(!b||x.date<=b))))).map(x=>schemas[k].map(([key])=>String(x[key]??'')))};}
 function reportMarkup(d){return `<div dir="rtl" style="text-align:center"><p>المملكة العربية السعودية · وزارة التعليم</p>${/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(settings.logo||'')?`<img src="${settings.logo}" width="80" alt="شعار المدرسة">`:''}<p>${esc(settings.education)} · ${esc(settings.school)}</p><h2>${esc(d.title)}</h2><p>${esc(settings.year)} · عدد السجلات: ${d.rows.length}</p></div><div class="table-wrap"><table class="report-table"><thead><tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin-top:35px">محضر المختبر: ${esc(settings.owner||'................')}　 مدير المدرسة: ${esc(settings.principal||'................')}</p>`;}
