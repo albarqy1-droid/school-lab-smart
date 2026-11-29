@@ -110,6 +110,7 @@ body{background:#fff}
 
 /* Smart Lab 2.0 */
 :root{--bg:#f1f5f7;--navy:#10394b;--teal:#087f79;--line:#dce7eb}body{font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.65}header{padding:28px max(20px,calc((100% - 1280px)/2));background:linear-gradient(120deg,#102f43,#087f79)}header h1{font-size:28px}.wrap{max-width:1280px}.panel,.stat,.tile{border-radius:18px;box-shadow:0 4px 18px #123b5008}.stat{border-top:3px solid var(--teal)}.stat b{font-size:32px}.nav{background:var(--card);padding:10px;border-radius:18px}.nav button{background:transparent;padding:13px}.nav button.active{background:var(--navy)}.tile:hover{border-color:var(--teal);transform:translateY(-2px)}.tile{transition:.15s}.btn,button{min-height:40px}.primary{background:var(--teal)}input,select,textarea{font-size:16px}button:focus-visible,input:focus-visible{outline:3px solid #c5a46d;outline-offset:2px}.report-table{width:100%;border-collapse:collapse;font-size:13px}.report-table th,.report-table td{padding:9px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.report-table th{background:#10394b;color:white}.report-table tr:nth-child(even){background:#edf5f5}.table-wrap{overflow:auto}.progress{height:10px;background:#dce7eb;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#087f79}.dark{--bg:#10232e;--card:#183541;--ink:#e7f1f4;--muted:#b1c5ce;--line:#34515e;--navy:#23546a}.dark .item,.dark input,.dark select,.dark textarea{background:var(--card);color:var(--ink)}.dark .empty,.dark .report-table tr:nth-child(even){background:var(--bg)}.dark #cloudBar{background:var(--card)}.dark .stat b{color:#71d5ca}@media(max-width:760px){header h1{font-size:23px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nav button{font-size:13px;padding:9px}.row>*{min-width:0}.panel{padding:13px}.stat b{font-size:26px}.wrap{padding:10px}.actions button{flex:1}.report-table{min-width:540px}}@media print{.stats,.no-print{display:none!important}body{color:#111;background:white}.report-table{min-width:0}.table-wrap{overflow:visible}}
+#printSheet{display:none}@media print{body.printing>*:not(#printSheet){display:none!important}body.printing #printSheet{display:block!important;color:#10394b;background:white;direction:rtl}#printSheet .report-table{width:100%;min-width:0;table-layout:fixed}#printSheet th,#printSheet td{overflow-wrap:anywhere;font-size:10px;padding:5px}#printSheet thead{display:table-header-group}#printSheet tr{break-inside:avoid}#printSheet .table-wrap{overflow:visible} @page{size:A4 landscape;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -123,6 +124,7 @@ body{background:#fff}
 </head>
 
 <body>
+<div id="printSheet"></div>
 
 <!-- شاشة تسجيل الدخول -->
 <div id="loginScreen">
@@ -280,7 +282,7 @@ body{background:#fff}
 </div>
 <div><label>بحث</label><input id="expSearch" placeholder="اسم التجربة أو المهارة"/></div>
 </div>
-<div class="list" id="expList"></div>
+<div class="item no-print"><b>تصدير مكتبة التجارب كاملة</b><p class="muted">يشمل جميع التجارب المحفوظة دون تطبيق البحث أو تصفية المادة.</p><div class="actions" id="expFormats"></div></div><div class="list" id="expList"></div>
 <p class="source">التجارب المعروضة نماذج أولية للتنظيم فقط، ويجب مطابقتها مع كتاب الطالب ودليل التجارب المعتمد.</p>
 </div>
 
@@ -388,7 +390,7 @@ body{background:#fff}
 </div>
 
 <div class="panel page hidden" id="reports">
-<h2>مركز التقارير والتصدير</h2><div class="no-print"><label>نوع التقرير</label><select id="reportType" onchange="previewReport()"><option value="preps">التحضير اليومي</option><option value="plans">الخطط الدراسية</option><option value="experiments">التجارب العملية</option><option value="stock">المخزون والجرد</option><option value="lossReports">الفقد والكسر</option><option value="openCloseLogs">فتح وإغلاق المختبر</option></select><div class="row"><div><label>من تاريخ</label><input type="date" id="fromDate" onchange="previewReport()"></div><div><label>إلى تاريخ</label><input type="date" id="toDate" onchange="previewReport()"></div></div><label>بحث / مادة / صف</label><input id="reportQuery" oninput="previewReport()"><div class="actions" id="formats"></div></div><div id="reportPreview"></div>
+<h2>مركز التقارير والتصدير</h2><div class="no-print"><label>نوع التقرير</label><select id="reportType" onchange="previewReport()"><option value="preps">التحضير اليومي</option><option value="plans">الخطط الدراسية</option><option value="experiments">التجارب العملية</option><option value="stock">المخزون والجرد</option><option value="lossReports">الفقد والكسر</option><option value="openCloseLogs">فتح وإغلاق المختبر</option></select><div class="row"><div><label>من تاريخ</label><input type="date" id="fromDate" onchange="previewReport()"></div><div><label>إلى تاريخ</label><input type="date" id="toDate" onchange="previewReport()"></div></div><label>بحث / مادة / صف</label><input id="reportQuery" oninput="previewReport()"><div class="actions" id="formats"></div></div><label class="check no-print"><input type="checkbox" id="allReport" checked onchange="previewReport()">تصدير جميع السجلات (تجاهل الفلاتر)</label><div id="reportPreview"></div>
 <div class="row">
 <div class="stat"><b id="rTotal">0</b><span>إجمالي التحضيرات</span></div>
 <div class="stat"><b id="rComplete">0</b><span>تم التجهيز</span></div>
@@ -406,7 +408,7 @@ body{background:#fff}
 <div class="panel page hidden" id="settings"><h2>هوية المدرسة والإعدادات</h2><form id="settingsForm"><label>اسم المدرسة</label><input id="schoolName" required><label>إدارة التعليم</label><input id="educationName"><label>العام الدراسي</label><input id="academicYear"><label>محضر المختبر</label><input id="labOwner"><label>مدير المدرسة</label><input id="principal"><label>الشعار (PNG / JPEG)</label><input id="logoFile" type="file" accept="image/png,image/jpeg"><label class="check"><input id="darkMode" type="checkbox">الوضع الليلي</label><button class="btn primary">حفظ الإعدادات</button></form></div></section>
 </div>
 
-<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.0</div>
+<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.1</div>
 </main>
 
 <script>
@@ -974,38 +976,13 @@ put('openCloseLogs',openCloseLogs);
 render();
 };
 
-function printRecord(title,rows){
-const w=window.open('','_blank');
-if(!w){
-alert('اسمح بالنوافذ المنبثقة للطباعة.');
-return;
+function printContent(markup){
+ const el=$('printSheet');el.innerHTML=markup;document.body.classList.add('printing');
+ const cleanup=()=>{document.body.classList.remove('printing');el.innerHTML='';};
+ window.addEventListener('afterprint',cleanup,{once:true});
+ try{window.print();}catch(e){cleanup();alert('تعذرت الطباعة: '+e.message);}
 }
-
-w.document.write(`<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<title>${esc(title)}</title>
-<style>
-body{font-family:Tahoma,Arial;padding:30px;color:#19313e}
-h2{text-align:center;color:#123b50;margin-bottom:30px}
-table{width:100%;border-collapse:collapse}
-td{border:1px solid #9baeb4;padding:12px;line-height:1.8}
-td:first-child{width:28%;background:#edf3f5;font-weight:bold}
-.sign{margin-top:65px;display:flex;justify-content:space-between}
-@page{size:A4;margin:15mm}
-</style>
-</head>
-<body>
-<h2>${esc(title)}</h2>
-<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1]||'—')}</td></tr>`).join('')}</table>
-<div class="sign"><span>محرر المحضر: ................................</span><span>التوقيع: ........................</span></div>
-<script>window.onload=()=>window.print();<\/script>
-</body>
-</html>`);
-
-w.document.close();
-}
+function printRecord(title,rows){printContent(reportMarkup({title,headers:['البيان','التفاصيل'],rows}));}
 
 window.printLoss=i=>{
 const x=lossReports[i];
@@ -1157,6 +1134,8 @@ $('pYear').onchange=()=>setSubjectOptions('pSubject',$('pYear').value,'',$('pTer
 $('pTerm').onchange=()=>setSubjectOptions('pSubject',$('pYear').value,'',$('pTerm').value);
 $('planTerm').onchange=render;
 
+$('expFormats').innerHTML=['pdf','docx','xlsx','pptx','png','jpg','csv','html','zip'].map(f=>`<button class="btn secondary" onclick="exportExperiments('${f}')">${f.toUpperCase()}</button>`).join('');
+function exportExperiments(f){$('reportType').value='experiments';$('allReport').checked=true;page('reports');return exportReport(f);}
 $('exportBtn').onclick=()=>{
 let blob=new Blob([
 JSON.stringify({
@@ -1480,14 +1459,16 @@ window.deletePlan=i=>{if(confirm('حذف بند الخطة؟')){plans.splice(i,1
 window.editStock=i=>{const x=stock[i];const q=prompt('الكمية الفعلية بعد الجرد',x.qty);if(q===null||q.trim()===''||!Number.isFinite(+q)||+q<0)return;const m=prompt('حد التنبيه',x.min);if(m===null||m.trim()===''||!Number.isFinite(+m)||+m<0)return;x.qty=+q;x.min=+m;x.lastCount=new Date().toLocaleDateString('en-CA');put('stock',stock);render();};
 const originalRender=render;render=function(){originalRender();const done=preps.filter(p=>completed.includes(p.id)).length;const percent=preps.length?Math.round(done/preps.length*100):0;$('metrics').innerHTML=`<p>إنجاز التحضيرات: ${percent}%</p><div class="progress"><span style="width:${percent}%"></span></div><p>أصناف منخفضة: ${stock.filter(x=>+x.qty<=+x.min).length} · بنود الخطة: ${plans.length} · المحاضر: ${lossReports.length+openCloseLogs.length}</p>`;setSubjectOptions('planSubject',$('planYear').value,$('planSubject').value,$('planTerm').value);$('planRows').innerHTML=plans.map((p,i)=>({p,i})).filter(({p})=>p.year===$('planYear').value&&p.term===$('planTerm').value).map(({p,i})=>`<div class="item"><strong>الأسبوع ${esc(p.week)} · ${esc(p.subject)}</strong>${esc(p.activity)}<p>${esc(p.notes)}</p><button class="btn secondary" onclick="editPlan(${i})">تعديل</button> <button class="btn secondary" onclick="deletePlan(${i})">حذف</button></div>`).join('')||'<div class="empty">لا توجد بنود لهذه الخطة</div>';previewReport();};
 const schemas={preps:[['date','التاريخ'],['year','الصف'],['term','الفصل'],['subject','المادة'],['name','التجربة'],['period','الحصة'],['groups','المجموعات'],['materials','الأدوات'],['notes','ملاحظات'],['status','الحالة']],plans:[['week','الأسبوع'],['year','الصف'],['term','الفصل'],['subject','المادة'],['activity','النشاط'],['notes','ملاحظات']],experiments:[['n','التجربة'],['s','المادة'],['y','الصف'],['term','الفصل'],['tools','الأدوات']],stock:[['name','اسم الصنف'],['type','التصنيف'],['qty','الكمية'],['unit','الوحدة'],['min','حد التنبيه'],['expiry','الصلاحية'],['lastCount','آخر جرد']],lossReports:[['date','التاريخ'],['type','النوع'],['item','الصنف'],['qty','الكمية'],['subject','القسم'],['place','المكان'],['details','التفاصيل'],['action','الإجراء'],['reporter','المحرر']],openCloseLogs:[['date','التاريخ'],['time','الوقت'],['type','الإجراء'],['term','الفصل'],['condition','الحالة'],['responsible','المسؤول'],['equipment','الأجهزة'],['notes','الملاحظات']]};
-function reportData(){const k=$('reportType').value;const source={preps:preps.map(p=>({...p,status:completed.includes(p.id)?'تم التجهيز':'قيد التجهيز'})),plans,experiments,stock,lossReports,openCloseLogs}[k];const q=$('reportQuery').value.trim(),a=$('fromDate').value,b=$('toDate').value;return {title:$('reportType').selectedOptions[0].textContent,headers:schemas[k].map(x=>x[1]),rows:source.filter(x=>(!q||JSON.stringify(x).includes(q))&&(!x.date||((!a||x.date>=a)&&(!b||x.date<=b)))).map(x=>schemas[k].map(([key])=>String(x[key]??'')))};}
+function reportData(forceAll=false){const k=$('reportType').value;const source={preps:preps.map(p=>({...p,status:completed.includes(p.id)?'تم التجهيز':'قيد التجهيز'})),plans,experiments:experiments.map(e=>({...e,s:subjectForLegacy(e.s,e.y)})),stock,lossReports,openCloseLogs}[k];const q=$('reportQuery').value.trim(),a=$('fromDate').value,b=$('toDate').value;return {title:$('reportType').selectedOptions[0].textContent,headers:schemas[k].map(x=>x[1]),rows:source.filter(x=>forceAll||$('allReport').checked||((!q||JSON.stringify(x).includes(q))&&(!x.date||((!a||x.date>=a)&&(!b||x.date<=b))))).map(x=>schemas[k].map(([key])=>String(x[key]??'')))};}
 function reportMarkup(d){return `<div dir="rtl" style="text-align:center"><p>المملكة العربية السعودية · وزارة التعليم</p>${/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(settings.logo||'')?`<img src="${settings.logo}" width="80" alt="شعار المدرسة">`:''}<p>${esc(settings.education)} · ${esc(settings.school)}</p><h2>${esc(d.title)}</h2><p>${esc(settings.year)} · عدد السجلات: ${d.rows.length}</p></div><div class="table-wrap"><table class="report-table"><thead><tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin-top:35px">محضر المختبر: ${esc(settings.owner||'................')}　 مدير المدرسة: ${esc(settings.principal||'................')}</p>`;}
 function previewReport(){$('reportPreview').innerHTML=reportMarkup(reportData());}
 function reportHTML(d){return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(d.title)}</title><style>body{font-family:Tahoma,Arial;padding:20px;color:#10394b}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #b7c9ce;padding:8px;text-align:right;overflow-wrap:anywhere}th{background:#10394b;color:white}tr:nth-child(even){background:#edf5f5}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4 landscape;margin:12mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>${reportMarkup(d)}</html>`;}
-function downloadFile(content,name,type){const blob=content instanceof Blob?content:new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function downloadFile(content,name,type){const blob=content instanceof Blob?content:new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);}
 const csvCell=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
-async function exportReport(format){try{const d=reportData(),name=d.title;const html=reportHTML(d);if(format==='pdf'){const w=window.open('','_blank');if(!w)return alert('اسمح بالنوافذ المنبثقة');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);return;}if(format==='html')return downloadFile(html,name+'.html','text/html');if(format==='csv')return downloadFile('\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'),name+'.csv','text/csv;charset=utf-8');if(format==='xlsx'){const ws=XLSX.utils.aoa_to_sheet([[settings.school],[d.title],d.headers,...d.rows]);ws['!cols']=d.headers.map(()=>({wch:23}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:2+d.rows.length,c:d.headers.length-1}})};const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'التقرير');return XLSX.writeFile(wb,name+'.xlsx');}if(format==='docx'){const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType}=docx;const para=(t,b=false)=>new Paragraph({bidirectional:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:t,bold:b,rightToLeft:true})]});const table=new Table({width:{size:100,type:WidthType.PERCENTAGE},visuallyRightToLeft:true,rows:[d.headers,...d.rows].map((r,i)=>new TableRow({tableHeader:i===0,children:r.map(v=>new TableCell({shading:{fill:i===0?'DCEBEA':i%2?'FFFFFF':'F0F5F5'},children:[para(v,i===0)]}))}))});const doc=new Document({sections:[{properties:{page:{size:{orientation:'landscape'}}},children:[para(settings.school,true),para(name,true),para(settings.year),table,para('محضر المختبر: '+settings.owner+'    مدير المدرسة: '+settings.principal)]}]});return downloadFile(await Packer.toBlob(doc),name+'.docx');}if(format==='pptx'){const p=new PptxGenJS();p.layout='LAYOUT_WIDE';for(let i=0;i<Math.max(1,d.rows.length);i+=5){const slide=p.addSlide();slide.addText(name,{x:.4,y:.25,w:12.4,h:.5,fontSize:24,bold:true,color:'10394B',align:'right',rtlMode:true});slide.addText(settings.school,{x:.4,y:.8,w:12.4,h:.35,fontSize:14,align:'right',rtlMode:true});slide.addTable([d.headers,...d.rows.slice(i,i+5)],{x:.4,y:1.4,w:12.4,fontSize:11,align:'right',rtlMode:true,border:{pt:.5,color:'C8D9DE'},fill:'EDF5F5',autoPage:true});}return p.writeFile({fileName:name+'.pptx'});}if(format==='png'||format==='jpg'){const el=$('reportPreview');const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,windowWidth:1200,onclone:doc=>{const e=doc.getElementById('reportPreview');e.style.width='1100px';e.style.color='#10394b';e.querySelectorAll('.table-wrap').forEach(x=>x.style.overflow='visible');}});return canvas.toBlob(b=>downloadFile(b,name+'.'+format),format==='png'?'image/png':'image/jpeg',.95);}if(format==='zip'){const z=new JSZip();z.file(name+'.html',html);z.file(name+'.csv','\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'));z.file('backup.json',JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,get(k)])),null,2));return downloadFile(await z.generateAsync({type:'blob'}),name+'.zip');}}catch(e){console.error(e);alert('تعذر التصدير. تحقق من الاتصال وتحميل المكتبات.');}}
+async function exportReport(format){try{const d=reportData(),name=d.title;if(!d.rows.length)return alert('لا توجد سجلات للتصدير');const html=reportHTML(d);if(format==='pdf'){return printContent(reportMarkup(d));}if(format==='html')return downloadFile(html,name+'.html','text/html');if(format==='csv')return downloadFile('\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'),name+'.csv','text/csv;charset=utf-8');if(format==='xlsx'){const ws=XLSX.utils.aoa_to_sheet([[settings.school],[d.title],d.headers,...d.rows]);ws['!cols']=d.headers.map(()=>({wch:23}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:2+d.rows.length,c:d.headers.length-1}})};const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'التقرير');return XLSX.writeFile(wb,name+'.xlsx');}if(format==='docx'){const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType}=docx;const para=(t,b=false)=>new Paragraph({bidirectional:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:t,bold:b,rightToLeft:true})]});const table=new Table({width:{size:100,type:WidthType.PERCENTAGE},visuallyRightToLeft:true,rows:[d.headers,...d.rows].map((r,i)=>new TableRow({tableHeader:i===0,children:r.map(v=>new TableCell({shading:{fill:i===0?'DCEBEA':i%2?'FFFFFF':'F0F5F5'},children:[para(v,i===0)]}))}))});const doc=new Document({sections:[{properties:{page:{size:{orientation:'landscape'}}},children:[para(settings.school,true),para(name,true),para(settings.year),table,para('محضر المختبر: '+settings.owner+'    مدير المدرسة: '+settings.principal)]}]});return downloadFile(await Packer.toBlob(doc),name+'.docx');}if(format==='pptx'){const p=new PptxGenJS();p.layout='LAYOUT_WIDE';for(let i=0;i<Math.max(1,d.rows.length);i+=5){const slide=p.addSlide();slide.addText(name,{x:.4,y:.25,w:12.4,h:.5,fontSize:24,bold:true,color:'10394B',align:'right',rtlMode:true});slide.addText(settings.school,{x:.4,y:.8,w:12.4,h:.35,fontSize:14,align:'right',rtlMode:true});slide.addTable([d.headers,...d.rows.slice(i,i+5)],{x:.4,y:1.4,w:12.4,fontSize:11,align:'right',rtlMode:true,border:{pt:.5,color:'C8D9DE'},fill:'EDF5F5',autoPage:true});}return p.writeFile({fileName:name+'.pptx'});}if(format==='png'||format==='jpg'){const el=$('reportPreview');el.innerHTML=reportMarkup(d);const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,windowWidth:1200,onclone:doc=>{const e=doc.getElementById('reportPreview');e.style.width='1100px';e.style.color='#10394b';e.querySelectorAll('.table-wrap').forEach(x=>x.style.overflow='visible');}});const blob=await new Promise(resolve=>canvas.toBlob(resolve,format==='png'?'image/png':'image/jpeg',.95));if(!blob)throw Error('التقرير كبير جداً للصورة؛ استخدم PDF أو Excel');return downloadFile(blob,name+'.'+format);}if(format==='zip'){const z=new JSZip();z.file(name+'.html',html);z.file(name+'.csv','\ufeff'+[d.headers,...d.rows].map(r=>r.map(csvCell).join(',')).join('\r\n'));z.file('backup.json',JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,get(k)])),null,2));return downloadFile(await z.generateAsync({type:'blob'}),name+'.zip');}}catch(e){console.error(e);alert('تعذر التصدير: '+(e.message||'خطأ غير معروف')+' — تحقق من الاتصال أو جرّب HTML / CSV.');}}
 $('formats').innerHTML=['pdf','docx','xlsx','pptx','png','jpg','csv','html','zip'].map(f=>`<button class="btn secondary" onclick="exportReport('${f}')">${f.toUpperCase()}</button>`).join('');
+$('expFormats').innerHTML=['pdf','docx','xlsx','pptx','png','jpg','csv','html','zip'].map(f=>`<button class="btn secondary" onclick="exportExperiments('${f}')">${f.toUpperCase()}</button>`).join('');
+function exportExperiments(f){$('reportType').value='experiments';$('allReport').checked=true;page('reports');return exportReport(f);}
 $('exportBtn').onclick=()=>downloadFile(JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,get(k)])),null,2),'lab-backup.json','application/json');
 
 /* =========================================================
