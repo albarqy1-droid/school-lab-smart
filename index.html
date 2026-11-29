@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<meta content="#123b50" name="theme-color"/>
+<meta content="#142c46" name="theme-color"/>
 <meta content="نظام إدارة المختبر المدرسي للمرحلة الثانوية - المسار العام - العام الدراسي 1448هـ" name="description"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
@@ -111,7 +111,14 @@ body{background:#fff}
 /* Smart Lab 2.0 */
 :root{--bg:#f1f5f7;--navy:#10394b;--teal:#087f79;--line:#dce7eb}body{font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.65}header{padding:28px max(20px,calc((100% - 1280px)/2));background:linear-gradient(120deg,#102f43,#087f79)}header h1{font-size:28px}.wrap{max-width:1280px}.panel,.stat,.tile{border-radius:18px;box-shadow:0 4px 18px #123b5008}.stat{border-top:3px solid var(--teal)}.stat b{font-size:32px}.nav{background:var(--card);padding:10px;border-radius:18px}.nav button{background:transparent;padding:13px}.nav button.active{background:var(--navy)}.tile:hover{border-color:var(--teal);transform:translateY(-2px)}.tile{transition:.15s}.btn,button{min-height:40px}.primary{background:var(--teal)}input,select,textarea{font-size:16px}button:focus-visible,input:focus-visible{outline:3px solid #c5a46d;outline-offset:2px}.report-table{width:100%;border-collapse:collapse;font-size:13px}.report-table th,.report-table td{padding:9px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}.report-table th{background:#10394b;color:white}.report-table tr:nth-child(even){background:#edf5f5}.table-wrap{overflow:auto}.progress{height:10px;background:#dce7eb;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#087f79}.dark{--bg:#10232e;--card:#183541;--ink:#e7f1f4;--muted:#b1c5ce;--line:#34515e;--navy:#23546a}.dark .item,.dark input,.dark select,.dark textarea{background:var(--card);color:var(--ink)}.dark .empty,.dark .report-table tr:nth-child(even){background:var(--bg)}.dark #cloudBar{background:var(--card)}.dark .stat b{color:#71d5ca}@media(max-width:760px){header h1{font-size:23px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nav button{font-size:13px;padding:9px}.row>*{min-width:0}.panel{padding:13px}.stat b{font-size:26px}.wrap{padding:10px}.actions button{flex:1}.report-table{min-width:540px}}@media print{.stats,.no-print{display:none!important}body{color:#111;background:white}.report-table{min-width:0}.table-wrap{overflow:visible}}
 #printSheet{display:none}@media print{body.printing>*:not(#printSheet){display:none!important}body.printing #printSheet{display:block!important;color:#10394b;background:white;direction:rtl}#printSheet .report-table{width:100%;min-width:0;table-layout:fixed}#printSheet th,#printSheet td{overflow-wrap:anywhere;font-size:10px;padding:5px}#printSheet thead{display:table-header-group}#printSheet tr{break-inside:avoid}#printSheet .table-wrap{overflow:visible} @page{size:A4 landscape;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.stock-group{background:var(--teal);color:white;padding:9px 13px;border-radius:9px;margin:12px 0 0!important}</style>
+.stock-group{background:var(--teal);color:white;padding:9px 13px;border-radius:9px;margin:12px 0 0!important}
+/* Formal navy interface 2.8 */
+@media screen {
+:root{--navy:#142c46;--teal:#28526d;--bg:#f2f5f9;--ink:#172d44;--muted:#62748a;--line:#dce4ed;--card:#fff}
+body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{background:#142c46;border-bottom:4px solid #bba477;padding:25px max(22px,calc((100% - 1280px)/2));}header h1{display:flex;align-items:center;gap:12px;font-size:27px}header h1 .ui-icon{width:36px;height:36px;color:#d8c59f}header p{color:#dce5ef}.wrap{max-width:1320px;padding:22px}.ui-icon{width:22px;height:22px;flex-shrink:0;vertical-align:middle}.layout{grid-template-columns:245px minmax(0,1fr);gap:20px;margin-top:22px}.nav{background:#142c46;padding:13px;border-radius:14px;box-shadow:0 8px 24px #142c461c}.nav button{display:flex;align-items:center;gap:10px;color:#e4edf6;background:transparent;font-size:14px;min-height:48px}.nav button.active{background:#36546e;color:white;box-shadow:inset -3px 0 #d2b983}.nav button:hover{background:#29465f}.nav .ui-icon{color:#c3d5e5}.panel,.tile,.stat{border-radius:14px;box-shadow:0 3px 12px #142c4608}.panel{padding:24px}.panel h2{font-size:24px;color:var(--ink)}.panel h3{margin-top:26px}.stats{gap:14px}.stat{position:relative;border-top:0;padding:20px;min-height:112px;overflow:hidden}.stat .ui-icon{position:absolute;left:16px;top:17px;width:26px;height:26px;color:#52718d}.stat b{font-size:32px;color:var(--ink)}.stat:nth-child(1){background:#142c46;color:white;border-color:#142c46}.stat:nth-child(1) b,.stat:nth-child(1) span{color:white}.stat:nth-child(1) .ui-icon{color:#d8c59f}.tiles{gap:12px}.tile{padding:18px;background:var(--card);border:1px solid var(--line)}.tile .ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#eaf0f7;color:#244764}.tile:hover{border-color:#8098af}.primary{background:#142c46;color:white}.secondary{background:#e8eef5;color:#19354f}#cloudBar{background:var(--card);border:1px solid var(--line);padding:12px 15px;border-radius:12px}#cloudBar button{background:#e8eef5;color:#19354f}.item{background:var(--card)}#metrics{padding:16px 20px;background:var(--bg);border:1px solid var(--line);border-radius:12px}#metrics p{margin:8px 0}.progress{height:12px;background:#dce5ef}.progress span{background:#28526d}.stock-group{background:#142c46}.report-table th{background:#142c46}.report-table tr:nth-child(even){background:#f0f4f8}#loginScreen{background:#142c46}.login-card{border-top:4px solid #bba477}.login-card h2 .ui-icon{color:#28526d}.dark{--bg:#101c2b;--card:#1c2d40;--ink:#edf3fa;--muted:#b4c4d5;--line:#34485e;--navy:#142c46}.dark .stat b{color:#edf3fa}.dark .tile .ico,.dark .secondary,.dark #cloudBar button{background:#34485e;color:#edf3fa}.dark .login-card{background:var(--card)}.dark .login-card h2{color:var(--ink)}
+@media(max-width:760px){header{padding:20px 15px}header h1{font-size:23px}.wrap{padding:12px}.layout{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}.nav button{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:11px;padding:7px 3px;min-height:62px}.nav button.active{box-shadow:inset 0 -3px #d2b983}.nav .ui-icon{width:20px;height:20px}.stats{gap:9px}.stat{padding:13px;min-height:90px}.stat b{font-size:26px}.stat .ui-icon{width:20px;height:20px;left:10px;top:12px}.panel{padding:15px}.panel h2{font-size:21px}.tiles{gap:8px}.tile{padding:12px}.tile strong{font-size:13px}.tile .ico{width:36px;height:36px}#cloudBar button{font-size:11px;min-height:38px}.row>*{max-width:100%}}
+}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
@@ -129,7 +136,7 @@ body{background:#fff}
 <!-- شاشة تسجيل الدخول -->
 <div id="loginScreen">
 <div class="login-card">
-<h2>🧪 المختبر المدرسي</h2>
+<h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg> المختبر المدرسي</h2>
 <p>ثانوية عبادة بن الصامت بصعبان<br>تسجيل الدخول للوصول إلى بيانات المختبر ومزامنتها.</p>
 
 <label>البريد الإلكتروني</label>
@@ -161,7 +168,7 @@ body{background:#fff}
 </div>
 
 <header>
-<h1>🧪 المختبر المدرسي</h1>
+<h1><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg> المختبر المدرسي</h1>
 <p>ثانوية عبادة بن الصامت بصعبان – تعليم عسير · العام الدراسي 1448–1449هـ</p>
 </header>
 
@@ -175,38 +182,38 @@ body{background:#fff}
 </div>
 
 <section class="stats">
-<div class="stat"><b id="sPrep">0</b><span>التحضيرات المسجلة</span></div>
-<div class="stat"><b id="sDone">0</b><span>تجارب تم تجهيزها</span></div>
-<div class="stat"><b id="sStock">0</b><span>أصناف المخزون</span></div>
-<div class="stat"><b>2</b><span>فصلان دراسيان</span></div>
+<div class="stat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M8 15h3"/></svg><b id="sPrep">0</b><span>التحضيرات المسجلة</span></div>
+<div class="stat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg><b id="sDone">0</b><span>تجارب تم تجهيزها</span></div>
+<div class="stat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg><b id="sStock">0</b><span>أصناف المخزون</span></div>
+<div class="stat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v16H4z M13 4h7v16h-7z"/></svg><b>2</b><span>فصلان دراسيان</span></div>
 </section>
 
 <div class="layout">
 <nav class="nav no-print" id="nav">
-<button class="active" data-page="home">🏠 الرئيسية</button>
-<button data-page="plans">📚 الخطط الدراسية</button>
-<button data-page="experiments">🧪 التجارب العملية</button>
-<button data-page="prep">🗓️ التحضير اليومي</button>
-<button data-page="stock">📦 المخزون</button>
-<button data-page="loss">🧾 محاضر الفقد والكسر</button>
-<button data-page="openclose">🔐 فتح وإغلاق المختبر</button>
-<button data-page="settings">⚙ الإعدادات</button><button data-page="reports">📊 التقارير والطباعة</button>
+<button class="active" data-page="home"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/></svg> الرئيسية</button>
+<button data-page="plans"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v16H4z M13 4h7v16h-7z"/></svg> الخطط الدراسية</button>
+<button data-page="experiments"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg> التجارب العملية</button>
+<button data-page="prep"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M8 15h3"/></svg> التحضير اليومي</button>
+<button data-page="stock"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg> المخزون</button>
+<button data-page="loss"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/></svg> محاضر الفقد والكسر</button>
+<button data-page="openclose"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg> فتح وإغلاق المختبر</button>
+<button data-page="settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10"/></svg> الإعدادات</button><button data-page="reports"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17 M8 16v-5 M13 16V6 M18 16V9"/></svg> التقارير والطباعة</button>
 </nav>
 
 <section class="content">
 
 <div class="panel page" id="home">
-<h2>لوحة محضر المختبر</h2>
+<h2>لوحة التحكم</h2>
 <p class="muted">تابع تجهيز التجارب وسجلات المختبر من مكان واحد.</p>
 
 <div class="tiles">
-<div class="tile" data-go="plans"><span class="ico">📚</span><strong>الخطط الدراسية</strong><span class="muted">السنة والمواد والفصول</span></div>
-<div class="tile" data-go="experiments"><span class="ico">🧪</span><strong>التجارب العملية</strong><span class="muted">مكتبة التجارب</span></div>
-<div class="tile" data-go="prep"><span class="ico">🗓️</span><strong>التحضير اليومي</strong><span class="muted">تسجيل التجهيز ومتابعته</span></div>
-<div class="tile" data-go="stock"><span class="ico">📦</span><strong>المخزون</strong><span class="muted">الأدوات والكميات</span></div>
-<div class="tile" data-go="loss"><span class="ico">🧾</span><strong>محاضر الفقد والكسر</strong><span class="muted">توثيق المفقودات والتلفيات</span></div>
-<div class="tile" data-go="openclose"><span class="ico">🔐</span><strong>فتح وإغلاق المختبر</strong><span class="muted">سجل يومي لحالة المختبر</span></div>
-<div class="tile" data-go="reports"><span class="ico">📊</span><strong>التقارير</strong><span class="muted">السجلات والطباعة</span></div>
+<div class="tile" data-go="plans"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v16H4z M13 4h7v16h-7z"/></svg></span><strong>الخطط الدراسية</strong><span class="muted">السنة والمواد والفصول</span></div>
+<div class="tile" data-go="experiments"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg></span><strong>التجارب العملية</strong><span class="muted">مكتبة التجارب</span></div>
+<div class="tile" data-go="prep"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M8 15h3"/></svg></span><strong>التحضير اليومي</strong><span class="muted">تسجيل التجهيز ومتابعته</span></div>
+<div class="tile" data-go="stock"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg></span><strong>المخزون</strong><span class="muted">الأدوات والكميات</span></div>
+<div class="tile" data-go="loss"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/></svg></span><strong>محاضر الفقد والكسر</strong><span class="muted">توثيق المفقودات والتلفيات</span></div>
+<div class="tile" data-go="openclose"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></span><strong>فتح وإغلاق المختبر</strong><span class="muted">سجل يومي لحالة المختبر</span></div>
+<div class="tile" data-go="reports"><span class="ico"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17 M8 16v-5 M13 16V6 M18 16V9"/></svg></span><strong>التقارير</strong><span class="muted">السجلات والطباعة</span></div>
 </div>
 
 <h3>مؤشرات الأداء</h3><div id="metrics"></div><h3>آخر التحضيرات</h3>
@@ -408,7 +415,7 @@ body{background:#fff}
 <div class="panel page hidden" id="settings"><h2>هوية المدرسة والإعدادات</h2><form id="settingsForm"><label>اسم المدرسة</label><input id="schoolName" required><label>إدارة التعليم</label><input id="educationName"><label>العام الدراسي</label><input id="academicYear"><label>محضر المختبر</label><input id="labOwner"><label>مدير المدرسة</label><input id="principal"><label>الشعار (PNG / JPEG)</label><input id="logoFile" type="file" accept="image/png,image/jpeg"><label class="check"><input id="darkMode" type="checkbox">الوضع الليلي</label><button class="btn primary">حفظ الإعدادات</button></form></div></section>
 </div>
 
-<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.7</div>
+<div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.8</div>
 </main>
 
 <dialog id="stockEditor" style="width:min(440px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card);color:var(--ink)"><form id="stockEditForm"><h2>تعديل بيانات الصنف</h2><label for="editStock_name">اسم الصنف</label><input id="editStock_name" required><label for="editStock_type">التصنيف</label><input id="editStock_type" list="stockTypes" required><datalist id="stockTypes"><option>أجهزة</option><option>زجاجيات</option><option>مواد كيميائية</option><option>أدوات عامة</option><option>معدات سلامة</option></datalist><label for="editStock_qty">الكمية</label><input id="editStock_qty" type="number" min="0" step="any" required><label for="editStock_unit">الوحدة</label><input id="editStock_unit"><div class="actions"><button class="btn primary" type="submit">حفظ التعديلات</button><button class="btn secondary" type="button" id="stockEditCancel">إلغاء</button></div></form></dialog>
