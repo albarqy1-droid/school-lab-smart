@@ -134,7 +134,7 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-</head>
+<style>#emailLogin[hidden],#pinLogin[hidden]{display:none!important}#pinKeys button{min-height:48px;font-size:20px}#loginScreen{overflow:auto}#pinSwitch{margin-top:8px}</style></head>
 
 <body>
 <div id="printSheet"></div>
@@ -145,14 +145,14 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M7 15h10"/></svg> المختبر المدرسي</h2>
 <p>ثانوية عبادة بن الصامت بصعبان<br>تسجيل الدخول للوصول إلى بيانات المختبر ومزامنتها.</p>
 
-<label>البريد الإلكتروني</label>
+<div id="emailLogin" hidden><label>البريد الإلكتروني</label>
 <input id="loginEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required>
 
 <label>كلمة المرور</label>
 <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
 
 <button class="btn primary" id="loginBtn" type="button">تسجيل الدخول</button>
-<div id="loginMessage"></div>
+</div><div id="pinLogin" hidden><p id="pinHint">أدخل رمز الأمان</p><input id="ownerPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="رمز الأمان" style="text-align:center;font-size:30px;letter-spacing:12px;direction:ltr"><div id="pinKeys" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0"></div><button class="btn primary" id="pinSubmit" type="button">فتح المختبر</button><button class="btn secondary" id="pinSwitch" type="button">الدخول بالبريد الإلكتروني</button></div><div id="loginMessage" role="status"></div>
 </div>
 </div>
 
@@ -184,7 +184,7 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <span>☁️ <span id="cloudStatus">جاري التحقق من الاتصال...</span></span>
 <button type="button" id="syncBtn">🔄 مزامنة الآن</button>
 <button type="button" id="changePasswordBtn">🔑 تغيير كلمة المرور</button>
-<button type="button" id="logoutBtn">تسجيل الخروج</button>
+<button type="button" id="lockBtn">قفل التطبيق</button><button type="button" id="logoutBtn">تسجيل الخروج</button>
 </div>
 
 <section class="stats">
@@ -460,7 +460,7 @@ const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(cacheKey(k)))??d
 let baseline={}, dirty=new Set();
 function put(k,v){if(!currentUser)return;localStorage.setItem(cacheKey(k),JSON.stringify(v));dirty.add(k);localStorage.setItem(cacheKey('dirty'),JSON.stringify([...dirty]));if(cloudReady)queueCloudSave(k);}
 function setCloudStatus(msg){$('cloudStatus').textContent=msg;}
-function showLogin(show){$('loginScreen').style.display=show?'flex':'none';}
+function showLogin(show){$('loginScreen').style.display=show?'flex':'none';$('ownerWorkspace').inert=show;}
 function loginMessage(msg,type=''){$('loginMessage').textContent=msg;$('loginMessage').className=type;}
 function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
 function same(a,b){return JSON.stringify(canonical(a??null))===JSON.stringify(canonical(b??null));}
@@ -499,6 +499,7 @@ const {data,error}=await Promise.race([loginPromise,timeoutPromise]);
 if(error)throw error;
 if(!data||!data.user)throw new Error('لم يتم استلام بيانات الحساب.');
 
+$('loginPassword').value='';
 await ownerGate();
 currentUser=data.user;loadState();
 loginMessage('تم تسجيل الدخول بنجاح.','success');
@@ -517,6 +518,7 @@ render();
 
 }catch(e){
 console.error('Login error:',e);
+showEmail();
 showLogin(true);
 loginMessage('فشل تسجيل الدخول: '+(e.message||'خطأ غير معروف'),'error');
 }finally{
@@ -536,7 +538,8 @@ await syncQueue;
 cloudReady=false;
 currentUser=null;loadState();render();
 
-await supabaseClient.auth.signOut();
+await supabaseClient.auth.signOut({scope:'local'});
+showEmail();
 showLogin(true);
 $('loginPassword').value='';
 loginMessage('تم تسجيل الخروج.');
@@ -603,13 +606,15 @@ showLogin(false);
 render();
 initialCloudSync().catch(e=>{console.error(e);setCloudStatus('⚠️ تعذر مزامنة البيانات — بيانات الجهاز محفوظة');});
 }else{
+showEmail();
 showLogin(true);
 setCloudStatus('🔒 سجل الدخول');
 }
 }catch(e){
 console.error(e);
 showLogin(true);
-loginMessage('تعذر التحقق من الجلسة. تحقق من الإنترنت.','error');
+showEmail();
+loginMessage('تعذر التحقق من الجلسة: '+(e.message||'تحقق من الإنترنت'),'error');
 }
 }
 
@@ -1515,18 +1520,22 @@ $('ocDate').value=new Date().toISOString().slice(0,10);
 
 
 async function accessCall(action,body={},owner=false){const headers={'Content-Type':'application/json',apikey:SUPABASE_KEY};if(owner){const {data}=await supabaseClient.auth.getSession();if(!data.session)throw Error('سجل دخول المدير');headers.Authorization='Bearer '+data.session.access_token;}const r=await fetch(SUPABASE_URL+'/functions/v1/lab-access',{method:'POST',headers,body:JSON.stringify({action,...body})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d;}
+let pinPending=null;
+function showEmail(){ $('emailLogin').hidden=false;$('pinLogin').hidden=true; }
+function askPin(hint){$('emailLogin').hidden=true;$('pinLogin').hidden=false;$('pinHint').textContent=hint;$('ownerPinInput').value='';showLogin(true);return new Promise((resolve,reject)=>{pinPending={resolve,reject};});}
+$('pinKeys').innerHTML=['1','2','3','4','5','6','7','8','9','مسح','0','⌫'].map(k=>`<button type="button" class="btn secondary" data-key="${k}">${k}</button>`).join('');
+$('pinKeys').onclick=e=>{const k=e.target.dataset.key;if(!k)return;const el=$('ownerPinInput');el.value=k==='مسح'?'':k==='⌫'?el.value.slice(0,-1):(el.value+k).slice(0,4);};
+$('ownerPinInput').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,4);};
+$('ownerPinInput').onkeydown=e=>{if(e.key==='Enter')$('pinSubmit').click();};
+$('pinSubmit').onclick=()=>{const pin=$('ownerPinInput').value;if(!/^\d{4}$/.test(pin))return loginMessage('أدخل أربعة أرقام','error');if(!pinPending)return;const p=pinPending;pinPending=null;$('ownerPinInput').value='';p.resolve(pin);};
+$('pinSwitch').onclick=()=>{if(pinPending){const p=pinPending;pinPending=null;p.reject(Error('استخدم البريد الإلكتروني للدخول'));}showEmail();};
 async function ownerGate(){
  const status=await accessCall('owner_status',{},true);
- if(!status.enabled){
- const pin=prompt('إنشاء رمز أمان للمالك من أربعة أرقام');
- if(!/^\d{4}$/.test(pin||''))throw Error('لم يتم إنشاء رمز صالح');
- if(prompt('أعد إدخال الرمز')!==pin)throw Error('الرمزان غير متطابقين');
- await accessCall('owner_setup',{pin},true);
- }
- const pin=prompt('أدخل رمز أمان المالك (4 أرقام)');
- if(!/^\d{4}$/.test(pin||''))throw Error('أدخل أربعة أرقام');
- await accessCall('owner_verify',{pin},true);
+ if(!status.enabled){const pin=await askPin('أنشئ رمز أمان من أربعة أرقام');const confirm=await askPin('أعد إدخال الرمز');if(pin!==confirm)throw Error('الرمزان غير متطابقين');await accessCall('owner_setup',{pin},true);}
+ while(true){const pin=await askPin('أدخل رمز الأمان الرباعي');try{await accessCall('owner_verify',{pin},true);loginMessage('');return;}catch(e){loginMessage('تعذر فتح المختبر: '+e.message,'error');}}
 }
+$('lockBtn').onclick=async()=>{showLogin(true);$('pinLogin').hidden=true;$('emailLogin').hidden=true;try{await ownerGate();showLogin(false);}catch(e){await syncQueue;cloudReady=false;currentUser=null;loadState();render();showEmail();loginMessage(e.message,'error');}};
+
 loadState();
 render();
 startApp();
