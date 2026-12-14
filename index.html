@@ -423,8 +423,8 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 
 <div class="panel page hidden" id="performance">
   <h2>شواهد الأداء الوظيفي</h2>
-  <p class="muted">احفظ العروض الأصلية، أو رتّب الشواهد حسب المعيار وأنشئ عرضًا قابلًا للتعديل.</p>
-  <p class="muted">ملفات هذا القسم محفوظة في هذا المتصفح ولحسابك داخل التطبيق فقط. لا تتزامن مع Supabase، وقد تُحذف إذا مسحت بيانات الموقع. احتفظ بنسخة من العروض خارج التطبيق.</p>
+  <p class="muted">أرفق الصور والمستندات بشواهدك حسب المعيار، ثم صدّر الملف بالصيغة التي تحتاجها.</p>
+  <p class="muted">ملفات هذا القسم محفوظة في هذا المتصفح ولحسابك داخل التطبيق فقط. لا تتزامن مع Supabase، وقد تُحذف إذا مسحت بيانات الموقع. احتفظ بنسخة خارج التطبيق باستخدام حزمة التقرير والمرفقات.</p>
   <p id="perfStatus" class="muted" role="status" aria-live="polite"></p>
   <div class="item">
     <h3>حفظ عرض PowerPoint الأصلي</h3>
@@ -444,20 +444,32 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
       </div>
       <label for="perfTitle">عنوان الشاهد</label><input id="perfTitle" maxlength="100" required>
       <label for="perfDetails">وصف الشاهد (اختياري)</label><textarea id="perfDetails" maxlength="550" rows="3"></textarea>
-      <label for="perfImage">إرفاق صورة (JPEG أو PNG، حتى 5 ميغابايت)</label><input id="perfImage" type="file" accept="image/jpeg,image/png">
-      <p class="muted" id="perfEditHint" hidden>اترك حقل الصورة فارغًا للاحتفاظ بالصورة الحالية.</p>
+      <label for="perfFiles">إرفاق صور أو ملفات (حتى 15 ميغابايت للملف)</label>
+      <input id="perfFiles" type="file" multiple aria-describedby="perfFilesHelp">
+      <p class="muted" id="perfFilesHelp">يمكن إرفاق عدة ملفات مثل الصور وWord وExcel وPDF. الحد 8 مرفقات أو 30 ميغابايت لكل شاهد.</p>
+      <div id="perfEditFiles"></div>
+      <p class="muted" id="perfEditHint" hidden>تبقى المرفقات السابقة ما لم تحدد إزالتها.</p>
       <div class="actions"><button class="btn primary" type="submit" id="perfSave">حفظ الشاهد</button><button class="btn secondary" type="button" id="perfCancel" hidden>إلغاء التعديل</button></div>
     </form>
   </div>
   <div class="item">
-    <h3>توليد عرض PowerPoint من الشواهد</h3>
+    <h3>تصدير ملف الشواهد</h3>
     <label class="check"><input id="perfAll" type="checkbox" checked> تحديد كل الشواهد</label>
     <div id="perfItems" class="list"></div>
-    <label for="perfTemplate">اختر ملف قالب الشواهد (.pptx)</label>
+    <div class="actions">
+      <button class="btn secondary" id="perfWord" type="button">Word (.docx)</button>
+      <button class="btn secondary" id="perfExcel" type="button">Excel (.xlsx)</button>
+      <button class="btn secondary" id="perfPdf" type="button">PDF (.pdf)</button>
+      <button class="btn secondary" id="perfStandard" type="button">PowerPoint (.pptx)</button>
+    </div>
+    <p class="muted" id="perfExportStatus" role="status" aria-live="polite"></p>
+    <label class="check"><input id="perfPack" type="checkbox"> تنزيل التقرير مع المرفقات الأصلية في حزمة ZIP</label>
+    <p class="muted">التقارير تعرض الصور ومقتطفات من Word وExcel والصفحة الأولى من PDF إذا أمكن قراءتها. الملفات الأصلية كاملة في حزمة ZIP، ولا تُضمّن داخل مستند التقرير.</p>
+    <label for="perfTemplate">للتصدير بتصميمك: اختر ملف قالب الشواهد (.pptx)</label>
     <input id="perfTemplate" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
     <label for="perfStoredTemplate">أو اختر عرضًا محليًا سبق حفظه</label><select id="perfStoredTemplate"><option value="">استخدم الملف المختار أعلاه</option></select>
     <p class="muted">اختر نسخة القالب الأصلية ذات المعايير الـ13. يضيف التطبيق الشواهد المحددة في صفحات معاييرها ويحفظ عرضًا جديدًا؛ لا يستبدل ملف القالب.</p>
-    <div class="actions"><button class="btn primary" id="perfBuild" type="button">توليد من قالبي (.pptx)</button><button class="btn secondary" id="perfStandard" type="button">توليد عرض مبسّط (.pptx)</button></div>
+    <div class="actions"><button class="btn primary" id="perfBuild" type="button">PowerPoint بتصميم قالبي (.pptx)</button></div>
   </div>
 </div>
 
@@ -1642,7 +1654,7 @@ const perfMib=1024*1024;
 const perfRel='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
 let perfDbPromise,perfEditing=null,perfDisplayOwner=null,perfBusy=false,perfEpoch=0;
 function perfOwner(){return !$('ownerWorkspace').inert?currentUser?.id:null;}
-function perfStatus(message){$('perfStatus').textContent=message;}
+function perfStatus(message){const exporting=Boolean($('performance').dataset.exporting);$('perfStatus').textContent=exporting?'':message;$('perfExportStatus').textContent=exporting?message:'';}
 function perfName(name){return String(name).replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069<>:"/\\|?*]/g,'').trim().slice(0,155)||'شواهد الأداء.pptx';}
 function perfOpen(){
   if(!perfDbPromise)perfDbPromise=new Promise((resolve,reject)=>{
@@ -1673,7 +1685,7 @@ function perfCheck(owner){
 function perfId(owner){return owner+':'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2));}
 function perfDefaultForm(){
   perfEditing=null;
-  $('perfForm').reset();
+  $('perfForm').reset();$('perfEditFiles').replaceChildren();
   $('perfEditHint').hidden=$('perfCancel').hidden=true;
   $('perfSave').textContent='حفظ الشاهد';
 }
@@ -1682,7 +1694,7 @@ function perfClear(){
   perfDisplayOwner=null;
   perfDefaultForm();
   $('perfArchiveForm').reset();
-  $('perfTemplate').value='';
+  $('perfTemplate').value='';$('perfPack').checked=false;
   $('perfOriginals').replaceChildren();
   $('perfStoredTemplate').replaceChildren(new Option('استخدم الملف المختار أعلاه',''));
   $('perfItems').replaceChildren();
@@ -1707,7 +1719,7 @@ function perfCard(entry,archive){
   const info=document.createElement('p');
   info.className='muted';
   info.textContent=archive?(entry.file.size/perfMib).toFixed(2)+' ميغابايت'
-    :[perfCriteria[entry.criterion],entry.date,entry.image?'صورة مرفقة':''].filter(Boolean).join(' · ');
+    :[perfCriteria[entry.criterion],entry.date,(perfAttachments(entry).length+(entry.image?1:0))+' مرفقات'].filter(Boolean).join(' · ');
   item.append(info);
   if(!archive&&entry.details){
     const p=document.createElement('p');p.textContent=entry.details;item.append(p);
@@ -1721,14 +1733,27 @@ function perfCard(entry,archive){
   if(archive)button('تنزيل العرض الأصلي',()=>{
     if(perfOwner()===entry.owner)downloadFile(entry.file,entry.name,perfPptx);
   });
-  else button('تعديل',()=>{
+  else {
+    const attachments=perfAttachments(entry);
+    if(entry.image||attachments.length){
+      const files=document.createElement('ul');
+      for(const a of [...(entry.image?[{name:'صورة الشاهد.'+(entry.image.kind==='png'?'png':'jpg'),file:entry.image.file}]:[]),...attachments]){
+        const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='btn secondary';
+        b.textContent='تنزيل: '+a.name;b.style.overflowWrap='anywhere';b.style.maxWidth='100%';
+        b.onclick=()=>{if(perfOwner()===entry.owner)downloadFile(new Blob([a.file],{type:'application/octet-stream'}),a.name);};
+        li.append(b);files.append(li);
+      }
+      item.append(files);
+    }
+    button('تعديل',()=>{
     if(perfOwner()!==entry.owner)return;
     perfEditing=entry.id;$('perfTitle').value=entry.title;$('perfDetails').value=entry.details||'';
     $('perfCriterion').value=String(entry.criterion);$('perfDate').value=entry.date||'';
-    $('perfImage').value='';$('perfSave').textContent='حفظ التعديل';
-    $('perfCancel').hidden=false;$('perfEditHint').hidden=!entry.image;
+    $('perfFiles').value='';$('perfSave').textContent='حفظ التعديل';perfRenderEditAttachments(entry);
+    $('perfCancel').hidden=false;$('perfEditHint').hidden=!(entry.image||attachments.length);
     $('perfTitle').focus();
-  });
+    });
+  }
   button('حذف',()=>perfRun(async owner=>{
     if(entry.owner!==owner||!confirm(archive?'حذف العرض المحفوظ من هذا المتصفح؟':'حذف هذا الشاهد من هذا المتصفح؟'))return;
     await perfStore('readwrite',store=>store.delete(entry.id));
@@ -1768,7 +1793,7 @@ async function perfRun(action){
   perfBusy=true;$('performance').setAttribute('aria-busy','true');perfStatus('');
   try{await action(owner);}
   catch(e){if(perfOwner()===owner)perfStatus(e?.name==='QuotaExceededError'?'مساحة التخزين ممتلئة في المتصفح. نزّل الملفات المهمة قبل حذف أي عرض محفوظ.':e?.message||'تعذّر تنفيذ العملية.');}
-  finally{perfBusy=false;$('performance').setAttribute('aria-busy','false');}
+  finally{perfBusy=false;delete $('performance').dataset.exporting;$('performance').setAttribute('aria-busy','false');}
 }
 async function perfOpenPptx(file){
   if(!file||!/\.pptx$/i.test(file.name||''))throw Error('اختر ملف PowerPoint بصيغة ‎.pptx.');
@@ -1779,18 +1804,6 @@ async function perfOpenPptx(file){
   if(!zip.file('[Content_Types].xml')||!zip.file('ppt/presentation.xml')||!zip.file('ppt/_rels/presentation.xml.rels'))
     throw Error('هذا الملف ليس عرض PowerPoint بصيغة ‎.pptx.');
   return zip;
-}
-async function perfPhoto(file){
-  if(!file)return null;
-  if(file.size>5*perfMib)throw Error('حجم الصورة أكبر من 5 ميغابايت.');
-  const b=new Uint8Array(await file.slice(0,12).arrayBuffer());
-  const png=[137,80,78,71,13,10,26,10].every((x,i)=>b[i]===x);
-  const jpeg=b[0]===255&&b[1]===216&&b[2]===255;
-  if(!png&&!jpeg)throw Error('اختر صورة PNG أو JPEG.');
-  const image=file.slice(0,file.size,png?'image/png':'image/jpeg');
-  const dimensions=await perfImageSize(image);
-  if(dimensions.width*dimensions.height>30000000)throw Error('أبعاد الصورة كبيرة جدًا. استخدم نسخة أصغر.');
-  return {...dimensions,kind:png?'png':'jpeg',file:image};
 }
 function perfImageSize(file){
   const url=URL.createObjectURL(file);
@@ -1901,7 +1914,7 @@ async function perfBuildFromTemplate(zip,entries){
       }
       if(item.image){
         photoRel='rIdLabPhoto'+key;while(slideRels.includes('"'+photoRel+'"'))photoRel+='x';
-        const extension=item.image.kind==='png'?'png':'jpeg';
+        const extension=(item.image.kind||item.image.extension)==='png'?'png':'jpeg';
         let filename='lab-evidence-'+key+'.'+extension;
         while(zip.file('ppt/media/'+filename))filename='x-'+filename;
         zip.file('ppt/media/'+filename,await item.image.file.arrayBuffer());
@@ -1946,6 +1959,305 @@ async function perfSimple(entries){
   }
   return p;
 }
+const perfReportTitle='ملف شواهد الأداء الوظيفي';
+const perfMimes={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pdf:'application/pdf',pptx:perfPptx};
+function perfAttachment(file){
+  if(file.size===0)throw Error('لا يمكن إرفاق ملف فارغ.');
+  if(file.size>15*perfMib)throw Error('الحد الأقصى للمرفق الواحد 15 ميغابايت: '+perfName(file.name));
+  return {id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),name:perfName(file.name),file};
+}
+function perfAttachments(entry){return Array.isArray(entry.attachments)?entry.attachments:[];}
+function perfRenderEditAttachments(entry){
+  const target=$('perfEditFiles');target.replaceChildren();
+  for(const a of perfAttachments(entry)){
+    const label=document.createElement('label');label.className='check';
+    const box=document.createElement('input');box.type='checkbox';box.dataset.removeFile=a.id;
+    label.append(box,document.createTextNode('إزالة: '+a.name));target.append(label);
+  }
+  if(entry.image){
+    const label=document.createElement('label');label.className='check';
+    const box=document.createElement('input');box.type='checkbox';box.dataset.removePhoto='1';
+    label.append(box,document.createTextNode('إزالة الصورة المحفوظة من النسخة السابقة'));target.append(label);
+  }
+}
+const perfExt=a=>(a.name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'';
+const perfReadable=s=>String(s??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim();
+function perfShort(value,max){
+  const s=perfReadable(value);
+  return s.length>max?s.slice(0,max-1)+'…':s;
+}
+async function perfAttachmentPreview(a){
+  const {file}=a,ext=perfExt(a);
+  if(['jpeg','jpg','png','webp','gif','bmp','heic','heif'].includes(ext)){
+    try{
+      const size=await perfImageSize(file);
+      if(size.width*size.height>42000000)throw Error('image too large');
+      const url=URL.createObjectURL(file);
+      try{
+        const img=new Image();img.src=url;await img.decode();
+        const f=Math.min(1,1450/Math.max(size.width,size.height));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(size.width*f));canvas.height=Math.max(1,Math.round(size.height*f));
+        const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.89));
+        if(!jpeg)throw Error('decode');
+        return {image:{file:jpeg,width:canvas.width,height:canvas.height,extension:'jpeg'},details:''};
+      }finally{URL.revokeObjectURL(url);}
+    }catch{return {details:'تعذّرت معاينة الصورة. الأصل محفوظ؛ جرّب صيغة JPEG أو PNG للعرض داخل التقرير.'};}
+  }
+  try{
+    if(ext==='docx'){
+      const zip=await JSZip.loadAsync(await file.arrayBuffer());
+      const xml=new DOMParser().parseFromString(await perfPart(zip,'word/document.xml'),'application/xml');
+      if(xml.querySelector('parsererror'))throw Error('invalid document');
+      const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      const lines=[];
+      for(const p of xml.getElementsByTagNameNS(ns,'p')){
+        const s=Array.from(p.getElementsByTagNameNS(ns,'t'),n=>n.textContent).join('').trim();
+        if(s)lines.push(s);
+        if(lines.length>=10||lines.join(' ').length>900)break;
+      }
+      if(lines.length)return {details:'مقتطف من Word (التنسيق غير منقول):\n'+perfShort(lines.join('\n'),500)};
+    }else if(['xlsx','xls','csv','tsv'].includes(ext)){
+      let data=await file.arrayBuffer();
+      if(ext==='xlsx'){
+        const zip=await JSZip.loadAsync(data);
+        if(Object.values(zip.files).reduce((n,p)=>n+(p._data?.uncompressedSize||0),0)>20*perfMib)throw Error('workbook too large');
+      }
+      if(data.byteLength>8*perfMib&&ext!=='xlsx')throw Error('workbook too large');
+      const book=XLSX.read(data,{type:'array',sheetRows:9,cellFormula:false,cellHTML:false});
+      const lines=[];
+      for(const name of book.SheetNames.slice(0,3)){
+        const ws=book.Sheets[name];if(!ws?.['!ref'])continue;
+        const r=XLSX.utils.decode_range(ws['!ref']);
+        const range={s:r.s,e:{r:Math.min(r.e.r,r.s.r+4),c:Math.min(r.e.c,r.s.c+4)}};
+        const values=XLSX.utils.sheet_to_json(ws,{header:1,range,blankrows:false,raw:false});
+        if(values.length)lines.push(perfShort(name,60)+':\n'+values.map(row=>row.map(v=>perfShort(v,60)).join('  |  ')).join('\n'));
+      }
+      if(lines.length)return {details:'مقتطف من جدول البيانات:\n'+perfShort(lines.join('\n'),500)};
+    }else if(ext==='pdf'&&window.pdfjsLib){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const job=pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true,maxImageSize:16000000});
+      try{
+        const doc=await job.promise,page=await doc.getPage(1),base=page.getViewport({scale:1});
+        const v=page.getViewport({scale:Math.min(2,1400/Math.max(base.width,base.height))});
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(v.width));canvas.height=Math.max(1,Math.round(v.height));
+        await page.render({canvasContext:canvas.getContext('2d'),viewport:v,background:'#fff'}).promise;
+        const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
+        if(jpeg)return {image:{file:jpeg,width:canvas.width,height:canvas.height,extension:'jpeg'},details:'معاينة الصفحة الأولى من أصل '+doc.numPages+' صفحة.'};
+      }finally{await job.destroy();}
+    }else if(ext==='txt'){
+      const s=perfShort(await file.slice(0,4000).text(),500);
+      if(s)return {details:'مقتطف نصي:\n'+s};
+    }
+  }catch{/* A damaged, encrypted or unsupported preview never removes the original. */}
+  return {details:'يظهر اسم الملف هنا؛ النسخة الأصلية متاحة في حزمة المرفقات.'};
+}
+async function perfExpand(items){
+  const pages=[];
+  for(const entry of items){
+    const no=pages.filter(x=>!x.attachment).length+1;
+    const files=perfAttachments(entry);
+    pages.push({...entry,no,files:files.length,title:entry.title});
+    for(const a of files){
+      const preview=await perfAttachmentPreview(a);
+      pages.push({no,title:perfShort(a.name,128),parent:entry.title,criterion:entry.criterion,date:entry.date,attachment:a,...preview});
+    }
+  }
+  return pages;
+}
+async function perfWordPng(image){
+  if((image.extension||image.kind)==='png')return new Uint8Array(await image.file.arrayBuffer());
+  const url=URL.createObjectURL(image.file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const [width,height]=perfFit(image.width,image.height,1160,1180);
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,width);canvas.height=Math.max(1,height);
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!png)throw Error('تعذّر تحويل صورة Word.');
+    return new Uint8Array(await png.arrayBuffer());
+  }finally{URL.revokeObjectURL(url);}
+}
+function perfHeader(){return ['المملكة العربية السعودية','وزارة التعليم',settings.education,settings.school].filter(Boolean);}
+const perfCriterionLabel=p=>'المعيار '+(p.criterion+1)+' · '+perfCriteria[p.criterion];
+function perfPageLabel(p){return p.attachment?'مرفق للشاهد '+p.no+': '+p.parent:'الشاهد '+p.no+' · '+(p.files||0)+' مرفقات';}
+async function perfWord(pages){
+  if(!window.docx)throw Error('تعذّر تحميل أداة Word. تحقق من الاتصال.');
+  const {Document,Packer,Paragraph,TextRun,ImageRun,AlignmentType}=docx;
+  const para=(text,{title=false,breakBefore=false,sub=false}={})=>new Paragraph({pageBreakBefore:breakBefore,bidirectional:true,alignment:AlignmentType.RIGHT,spacing:{after:title?230:125,line:330},children:[new TextRun({text:String(text??''),font:'Arial',rightToLeft:true,size:title?36:sub?26:23,sizeComplexScript:title?36:sub?26:23,bold:title||sub,boldComplexScript:title||sub,color:title?'146B68':'183747'})]});
+  const children=[...perfHeader().map(s=>para(s,{sub:true})),para(perfReportTitle,{title:true}),...([settings.owner,settings.year].filter(Boolean).map(s=>para(s))),para('عدد الشواهد: '+pages.filter(x=>!x.attachment).length)];
+  for(const p of pages){
+    children.push(para(perfCriterionLabel(p),{sub:true,breakBefore:true}),para(p.title,{title:true}),para(perfPageLabel(p)));
+    if(p.date)children.push(para(p.date));
+    for(const s of (p.details||'').split(/\r?\n/).filter(Boolean))children.push(para(s));
+    if(p.image){
+      const [width,height]=perfFit(p.image.width,p.image.height,580,590);
+      children.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new ImageRun({data:await perfWordPng(p.image),transformation:{width,height}})]}));
+    }
+  }
+  return Packer.toBlob(new Document({title:perfReportTitle,sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:930,bottom:930,left:930,right:930}}},children}]}));
+}
+async function perfExcel(pages){
+  if(!window.XLSX||!window.JSZip)throw Error('تعذّر تحميل أداة Excel. تحقق من الاتصال.');
+  const rows=[[perfReportTitle],[perfHeader().join(' · ')],[settings.owner||'',settings.year||''],['مسلسل','المعيار','الشاهد أو الملف','النوع','التاريخ','الشاهد المرتبط','وصف أو معاينة']];
+  for(const p of pages)rows.push([p.no,perfCriterionLabel(p),p.title,p.attachment?'مرفق':'شاهد',p.date||'',p.parent||'',p.details||'']);
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:10},{wch:46},{wch:52},{wch:13},{wch:15},{wch:38},{wch:76}];
+  ws['!autofilter']={ref:'A4:G'+rows.length};
+  ws['!rows']=rows.map((row,i)=>({hpt:i<4?24:Math.min(150,Math.max(32,15*(row[6]||'').split(/\r?\n/).reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/62)),0)+8))}));
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb,ws,'فهرس الشواهد');
+  const images=pages.filter(p=>p.image);
+  if(images.length){
+    const table=[];
+    images.forEach((p,i)=>{table[i*20]=['الشاهد '+p.no+' · '+p.title];});
+    const picSheet=XLSX.utils.aoa_to_sheet(table);picSheet['!cols']=[{wch:95}];XLSX.utils.book_append_sheet(wb,picSheet,'معاينات الصور');
+  }
+  const zip=await JSZip.loadAsync(XLSX.write(wb,{bookType:'xlsx',type:'array'}));
+  const stylesPath='xl/styles.xml',indexPath='xl/worksheets/sheet1.xml';
+  let styleIndex=0;
+  const styles=(await perfPart(zip,stylesPath)).replace(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/,(_m,n,body)=>{
+    styleIndex=Number(n);
+    return '<cellXfs count="'+(styleIndex+1)+'">'+body+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1" readingOrder="2"/></xf></cellXfs>';
+  });
+  if(styleIndex){
+    zip.file(stylesPath,styles);
+    zip.file(indexPath,(await perfPart(zip,indexPath)).replace(/<c\b[^>]*\br="[A-G]\d+"[^>]*>/g,t=>/\bs="/.test(t)?t:t.replace(/\/?>$/,m=>' s="'+styleIndex+'"'+m)));
+  }
+  if(!images.length)return zip.generateAsync({type:'blob',mimeType:perfMimes.xlsx,compression:'DEFLATE'});
+  const dNS='http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',aNS='http://schemas.openxmlformats.org/drawingml/2006/main',rNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pNS='http://schemas.openxmlformats.org/package/2006/relationships';
+  const rels=s=>'<Relationships xmlns="'+pNS+'">'+s+'</Relationships>';
+  let pictures='',imageRels='',parts='';
+  for(const [i,p] of images.entries()){
+    const id=i+1,ext=(p.image.extension||p.image.kind)==='png'?'png':'jpeg',name='evidence'+id+'.'+ext;
+    zip.file('xl/media/'+name,await p.image.file.arrayBuffer());
+    imageRels+=perfRelMarkup('rId'+id,'image','../media/'+name);
+    parts+='<Override PartName="/xl/media/'+name+'" ContentType="image/'+ext+'"/>';
+    const [w,h]=perfFit(p.image.width,p.image.height,540,345).map(n=>Math.max(1,n)*9525);
+    pictures+='<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>25000</xdr:colOff><xdr:row>'+(i*20+1)+'</xdr:row><xdr:rowOff>25000</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+h+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+id+'" name="'+perfXml(p.title)+'"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+id+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+  }
+  zip.file('xl/drawings/drawing1.xml','<xdr:wsDr xmlns:xdr="'+dNS+'" xmlns:a="'+aNS+'" xmlns:r="'+rNS+'">'+pictures+'</xdr:wsDr>');
+  zip.file('xl/drawings/_rels/drawing1.xml.rels',rels(imageRels));
+  zip.file('xl/worksheets/_rels/sheet2.xml.rels',rels(perfRelMarkup('rId1','drawing','../drawings/drawing1.xml')));
+  const sp='xl/worksheets/sheet2.xml';
+  zip.file(sp,perfInject(await perfPart(zip,sp),'</worksheet>','<drawing xmlns:r="'+rNS+'" r:id="rId1"/>'));
+  const ct='[Content_Types].xml';
+  zip.file(ct,perfInject(await perfPart(zip,ct),'</Types>',parts+'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'));
+  return zip.generateAsync({type:'blob',mimeType:perfMimes.xlsx,compression:'DEFLATE'});
+}
+function perfLines(ctx,text,width){
+  const lines=[];
+  for(const paragraph of perfReadable(text).split(/\r?\n/)){
+    let line='';
+    for(const word of paragraph.trim().split(/\s+/u)){
+      if(!word)continue;
+      const added=line?line+' '+word:word;
+      if(ctx.measureText(added).width<=width){line=added;continue;}
+      if(line)lines.push(line);
+      line='';
+      for(const char of word){
+        if(line&&ctx.measureText(line+char).width>width){lines.push(line);line='';}
+        line+=char;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+async function perfPdf(pages){
+  // Native canvas shapes Arabic text with the same text engine as the browser.
+  const pw=1040,ph=1471,pad=80,encoder=new TextEncoder(),chunks=[],offsets=[0];
+  let cursor=0,number=0;
+  const push=value=>{const bytes=typeof value==='string'?encoder.encode(value):value;chunks.push(bytes);cursor+=bytes.byteLength;};
+  const put=(id,...body)=>{offsets[id]=cursor;push(id+' 0 obj\n');body.forEach(push);push('\nendobj\n');};
+  const canvas=document.createElement('canvas');canvas.width=pw;canvas.height=ph;
+  const ctx=canvas.getContext('2d');
+  ctx.font='29px Arial, sans-serif';
+  const printPages=[];
+  for(const p of pages){
+    const lines=perfLines(ctx,p.details||'',pw-2*pad);
+    const chunks=[];
+    for(let i=0;i<lines.length;i+=16)chunks.push(lines.slice(i,i+16));
+    if(p.image&&chunks[chunks.length-1].length>=13)chunks.push([]);
+    chunks.forEach((part,i)=>printPages.push({...p,continued:i>0,details:part.join('\n'),image:i===chunks.length-1?p.image:null}));
+  }
+  const count=printPages.length+1;
+  push('%PDF-1.4\n%âãÏÓ\n');
+  put(1,'<< /Type /Catalog /Pages 2 0 R /Lang (ar-SA) >>');
+  put(2,'<< /Type /Pages /Count '+count+' /Kids ['+Array.from({length:count},(_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+  for(const p of [null,...printPages]){
+    ctx.fillStyle='#F9FCFC';ctx.fillRect(0,0,pw,ph);
+    ctx.fillStyle='#16766F';ctx.fillRect(0,0,pw,24);ctx.fillRect(pad,ph-117,pw-pad*2,2);
+    let y=100;
+    const text=(s,size,{bold=false,color='#183747',gap=8}={})=>{
+      if(!s)return;
+      ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillStyle=color;
+      for(const line of perfLines(ctx,s,pw-2*pad)){ctx.fillText(line,pw-pad,y);y+=Math.round(size*1.38);}
+      y+=gap;
+    };
+    if(!p){
+      perfHeader().forEach(s=>text(s,34,{bold:true}));
+      y=520;text(perfReportTitle,57,{bold:true,color:'#16766F',gap:30});
+      text(settings.owner||'',36);text(settings.year||'',32);
+      text('عدد الشواهد: '+pages.filter(x=>!x.attachment).length,32);
+    }else{
+      text(perfCriterionLabel(p),31,{bold:true,color:'#16766F',gap:26});
+      text(p.title+(p.continued?' (متابعة)':''),43,{bold:true,gap:20});text(perfPageLabel(p),26);
+      text(p.date||'',25,{gap:22});text(p.details||'',29,{gap:26});
+      if(p.image){
+        const url=URL.createObjectURL(p.image.file);
+        try{
+          const img=new Image();img.src=url;await img.decode();
+          const [w,h]=perfFit(p.image.width,p.image.height,pw-2*pad,Math.max(100,ph-140-y));
+          ctx.drawImage(img,(pw-w)/2,y,w,h);
+        }finally{URL.revokeObjectURL(url);}
+      }
+    }
+    y=ph-93;text('شواهد الأداء الوظيفي   |   '+(number+1)+' / '+count,24);
+    const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+    if(!jpeg)throw Error('تعذّر تجهيز صفحة PDF.');
+    const data=new Uint8Array(await jpeg.arrayBuffer());
+    const id=3+number++*3,stream='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+    put(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+    put(id+1,'<< /Type /XObject /Subtype /Image /Width '+pw+' /Height '+ph+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.byteLength+' >>\nstream\n',data,'\nendstream');
+    put(id+2,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+  }
+  const at=cursor;
+  push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+at+'\n%%EOF\n');
+  return new Blob(chunks,{type:perfMimes.pdf});
+}
+async function perfExportBlob(format,pages,template){
+  if(format==='docx')return perfWord(pages);
+  if(format==='xlsx')return perfExcel(pages);
+  if(format==='pdf')return perfPdf(pages);
+  const pptPages=pages.map(p=>({...p,details:p.attachment?perfShort('مرفق للشاهد: '+p.parent+'\n'+(p.details||''),550):p.details||''}));
+  if(format==='template'){
+    const zip=await perfOpenPptx(template);
+    await perfBuildFromTemplate(zip,pptPages);
+    return zip.generateAsync({type:'blob',mimeType:perfPptx,compression:'DEFLATE'});
+  }
+  return (await perfSimple(pptPages)).write({outputType:'blob'});
+}
+async function perfPacket(blob,filename,items){
+  if(!window.JSZip)throw Error('تعذّر تحميل أداة ZIP. تحقق من الاتصال.');
+  const zip=new JSZip();zip.file(filename,await blob.arrayBuffer());
+  const index=['المرفقات الأصلية للشواهد المحددة',''];
+  for(const [i,entry] of items.entries()){
+    const folder='المرفقات/'+String(i+1).padStart(2,'0')+' - '+perfName(entry.title);
+    index.push((i+1)+'. '+entry.title+' ('+perfCriterionLabel(entry)+')');
+    if(entry.image){
+      const name='00 - صورة الشاهد.'+(entry.image.kind==='png'?'png':'jpg');
+      zip.file(folder+'/'+name,await entry.image.file.arrayBuffer());index.push('  '+name);
+    }
+    for(const [j,a] of perfAttachments(entry).entries()){
+      const name=String(j+1).padStart(2,'0')+' - '+perfName(a.name);
+      zip.file(folder+'/'+name,await a.file.arrayBuffer());index.push('  '+name);
+    }
+  }
+  zip.file('فهرس المرفقات.txt','\ufeff'+index.join('\r\n'));
+  return zip.generateAsync({type:'blob',mimeType:'application/zip',compression:'STORE'});
+}
+
 function initPerformance(){
   $('perfCriterion').replaceChildren(...perfCriteria.map((label,i)=>new Option((i+1)+' — '+label,String(i))));
   $('perfAll').onchange=()=>{
@@ -1965,18 +2277,23 @@ function initPerformance(){
   $('perfForm').onsubmit=e=>{
     e.preventDefault();
     const id=perfEditing,title=$('perfTitle').value.trim(),criterion=Number($('perfCriterion').value);
-    const date=$('perfDate').value,details=$('perfDetails').value.trim(),file=$('perfImage').files[0];
+    const date=$('perfDate').value,details=$('perfDetails').value.trim(),files=Array.from($('perfFiles').files);
+    const removed=new Set([...$('perfEditFiles').querySelectorAll('[data-remove-file]:checked')].map(x=>x.dataset.removeFile));
+    const removePhoto=!!$('perfEditFiles').querySelector('[data-remove-photo]:checked');
     perfRun(async owner=>{
       if(!title||!Number.isInteger(criterion)||!perfCriteria[criterion])throw Error('أدخل عنوان الشاهد واختر معيار الأداء.');
       const old=id?await perfStore('readonly',store=>store.get(id)):null;
       if(id&&old?.owner!==owner)throw Error('تعذّر العثور على الشاهد.');
-      const image=file?await perfPhoto(file):old?.image||null;
+      const image=removePhoto?null:old?.image||null;
+      const attachments=[...perfAttachments(old||{}).filter(x=>!removed.has(x.id)),...files.map(perfAttachment)];
+      if(attachments.length>8||attachments.reduce((n,a)=>n+a.file.size,image?.file.size||0)>30*perfMib)throw Error('خفّض العدد إلى 8 مرفقات وبإجمالي 30 ميغابايت للشاهد.');
       perfCheck(owner);
-      await perfStore('readwrite',store=>store.put({id:id||perfId(owner),owner,kind:'entry',title,criterion,date,details,image,created:old?.created||Date.now()}));
+      await perfStore('readwrite',store=>store.put({id:id||perfId(owner),owner,kind:'entry',title,criterion,date,details,image,attachments,created:old?.created||Date.now()}));
       perfCheck(owner);perfDefaultForm();await perfRefresh(owner);perfStatus('تم حفظ الشاهد.');
     });
   };
-  const build=fromTemplate=>perfRun(async owner=>{
+  const build=format=>perfRun(async owner=>{
+    $('performance').dataset.exporting='1';
     const checked=new Set([...$('perfItems').querySelectorAll('[data-evidence]:checked')].map(x=>x.dataset.evidence));
     if(!checked.size)throw Error('حدّد شاهدًا واحدًا على الأقل.');
     if(checked.size>30)throw Error('حدد 30 شاهدًا أو أقل في التصدير الواحد.');
@@ -1984,24 +2301,26 @@ function initPerformance(){
     const rows=await perfStore('readonly',store=>store.index('owner').getAll(owner));
     const items=rows.filter(x=>x.kind==='entry'&&checked.has(x.id)).sort((a,b)=>a.criterion-b.criterion||a.created-b.created);
     if(items.length!==checked.size)throw Error('تغيّرت قائمة الشواهد؛ أعد فتح القسم ثم جرّب مرة ثانية.');
-    if(items.reduce((sum,item)=>sum+(item.image?.file.size||0),0)>45*perfMib)throw Error('مجموع الصور كبير جدًا للتصدير مرة واحدة. حدّد مجموعة أصغر.');
-    perfCheck(owner);perfStatus('جاري تجهيز العرض…');
-    let output;
-    if(fromTemplate){
-      const file=savedId?rows.find(x=>x.kind==='original'&&x.id===savedId)?.file:chosenFile;
-      const zip=await perfOpenPptx(file);
-      await perfBuildFromTemplate(zip,items);
-      output=await zip.generateAsync({type:'blob',mimeType:perfPptx,compression:'DEFLATE'});
-    }else{
-      const pptx=await perfSimple(items);
-      output=await pptx.write({outputType:'blob'});
-    }
+    const pack=$('perfPack').checked;
+    const totalFiles=items.reduce((n,item)=>n+perfAttachments(item).length,0);
+    const totalBytes=items.reduce((n,item)=>n+perfAttachments(item).reduce((k,a)=>k+a.file.size,item.image?.file.size||0),0);
+    if(items.length+totalFiles>60||totalBytes>80*perfMib)throw Error('حجم التصدير كبير. اختر مجموعة أصغر من الشواهد.');
+    const chosen=savedId?rows.find(x=>x.kind==='original'&&x.id===savedId)?.file:chosenFile;
+    if(format==='template'&&!chosen)throw Error('اختر قالب PowerPoint الأصلي أو عرضًا سبق حفظه.');
+    perfCheck(owner);perfStatus('جاري تجهيز التقرير ومراجعة المرفقات…');
+    const pages=await perfExpand(items);
     perfCheck(owner);
-    downloadFile(output,fromTemplate?'شواهد الأداء الوظيفي - من القالب.pptx':'شواهد الأداء الوظيفي.pptx',perfPptx);
-    perfStatus('تم تجهيز العرض القابل للتعديل.');
+    const output=await perfExportBlob(format,pages,chosen);
+    const extension=format==='template'?'pptx':format;
+    const filename=perfReportTitle+(format==='template'?' - من القالب':'')+'.'+extension;
+    const ready=pack?await perfPacket(output,filename,items):output;
+    perfCheck(owner);
+    downloadFile(ready,pack?perfReportTitle+' - '+extension.toUpperCase()+' والمرفقات.zip':filename,pack?'application/zip':perfMimes[extension]);
+    perfStatus(pack?'تم تجهيز التقرير والمرفقات الأصلية.':'تم تجهيز التقرير للتحميل.');
   });
-  $('perfBuild').onclick=()=>build(true);
-  $('perfStandard').onclick=()=>build(false);
+  for(const [id,format] of [['perfBuild','template'],['perfStandard','pptx'],['perfWord','docx'],['perfExcel','xlsx'],['perfPdf','pdf']]){
+    $(id).onclick=()=>build(format);
+  }
 }
 
 initPerformance();
