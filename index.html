@@ -134,7 +134,7 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<style>#emailLogin[hidden],#pinLogin[hidden]{display:none!important}#pinKeys button{min-height:48px;font-size:20px}#loginScreen{overflow:auto}#pinSwitch{margin-top:8px}</style><style>#guestPanel[hidden],#guestResume[hidden],#guestIssued[hidden],.is-local-guest #syncBtn,.is-local-guest #changePasswordBtn{display:none!important}#guestEntry{margin-top:15px}#guestEntry summary,#guestPanel summary{cursor:pointer;font-weight:700}#guestList .actions{justify-content:space-between;align-items:center}</style></head>
+<style>#emailLogin[hidden],#pinLogin[hidden]{display:none!important}#pinKeys button{min-height:48px;font-size:20px}#loginScreen{overflow:auto}#pinSwitch{margin-top:8px}</style><style>#guestPanel[hidden],#guestResume[hidden],#guestIssued[hidden],.is-local-guest #syncBtn,.is-local-guest #changePasswordBtn{display:none!important}#guestEntry{margin-top:15px}#guestEntry summary,#guestPanel summary{cursor:pointer;font-weight:700}#guestList .actions{justify-content:space-between;align-items:center}</style><style>#guestExpTools[hidden]{display:none!important}#guestExpEditor{width:min(520px,92vw);max-height:90dvh;overflow:auto;padding:18px;border:1px solid #cbd9df;border-radius:12px;color:#183747}#guestExpEditor::backdrop{background:#142c465e}#guestExpEditor input,#guestExpEditor textarea,#guestExpEditor select{width:100%;box-sizing:border-box}</style></head>
 
 <body>
 <div id="printSheet"></div>
@@ -197,6 +197,7 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <label for="guestLabel">اسم الدعوة</label><input id="guestLabel" maxlength="60" placeholder="مثال: مختبر المدرسة">
 <div class="actions"><button type="button" class="btn primary" id="guestCreate">إنشاء دعوة محلية</button><button type="button" class="btn secondary" id="guestCopy">نسخ الرابط</button></div>
 <input id="guestIssued" type="text" dir="ltr" readonly hidden aria-label="رابط الدعوة">
+<div class="actions"><button type="button" id="guestExpCopyOut" class="btn secondary">تنزيل نسخة التجارب للمدعو</button></div>
 <p id="guestAdminStatus" role="status" aria-live="polite"></p><div id="guestList" class="list"></div>
 </details>
 
@@ -307,6 +308,12 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 </select>
 </div>
 <div><label>بحث</label><input id="expSearch" placeholder="اسم التجربة أو المهارة"/></div>
+</div>
+<div id="guestExpTools" class="item no-print" hidden>
+<b>مكتبة التجارب المحلية</b>
+<p class="muted">التعديل والحذف هنا يؤثران على هذا المتصفح فقط. إذا أرسل المالك نسخة من مكتبته، افتحها هنا. الاستيراد يضيف التجارب الناقصة ولا يستبدل تعديلاتك.</p>
+<label for="guestExpCopyIn">فتح نسخة التجارب من المالك</label><input type="file" id="guestExpCopyIn" accept=".json,application/json">
+<p role="status" aria-live="polite" id="guestExpStatus"></p>
 </div>
 <div class="item no-print"><b>تصدير النتائج المعروضة</b><p class="muted">يطبّق المادة والبحث المحددين في هذه الصفحة.</p><div class="actions" id="expFilteredFormats"></div></div>
 <div class="item no-print"><b>تصدير مكتبة التجارب كاملة</b><p class="muted">يتجاهل فلاتر مكتبة التجارب ومركز التقارير.</p><div class="actions" id="expFormats"></div></div><div class="list" id="expList"></div>
@@ -451,6 +458,17 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <div class="foot">المختبر المدرسي · نظام إدارة المختبر · الإصدار 2.8</div>
 </main>
 
+<dialog id="guestExpEditor" class="no-print" aria-label="تعديل التجربة في نسختك المحلية">
+<form id="guestExperimentForm">
+<h2>تعديل التجربة في نسختك المحلية</h2>
+<label for="gEdit_n">اسم التجربة</label><input id="gEdit_n" maxlength="250" required>
+<label for="gEdit_s">المادة</label><input id="gEdit_s" maxlength="110" required>
+<label for="gEdit_y">الصف</label><input id="gEdit_y" maxlength="110" required>
+<label for="gEdit_term">الفصل الدراسي</label><select id="gEdit_term"><option value="">غير محدد</option><option>الفصل الأول</option><option>الفصل الثاني</option></select>
+<label for="gEdit_tools">الأدوات والمواد</label><textarea id="gEdit_tools" maxlength="4000" rows="4"></textarea>
+<div class="actions"><button class="btn primary" type="submit">حفظ على هذا المتصفح</button><button class="btn secondary" id="gEditCancel" type="button">إلغاء</button></div>
+</form>
+</dialog>
 <dialog id="stockEditor" style="width:min(440px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card);color:var(--ink)"><form id="stockEditForm"><h2>تعديل بيانات الصنف</h2><label for="editStock_name">اسم الصنف</label><input id="editStock_name" required><label for="editStock_type">التصنيف</label><input id="editStock_type" list="stockTypes" required><datalist id="stockTypes"><option>أجهزة</option><option>زجاجيات</option><option>مواد كيميائية</option><option>أدوات عامة</option><option>معدات سلامة</option></datalist><label for="editStock_qty">الكمية</label><input id="editStock_qty" type="number" min="0" step="any" required><label for="editStock_unit">الوحدة</label><input id="editStock_unit"><div class="actions"><button class="btn primary" type="submit">حفظ التعديلات</button><button class="btn secondary" type="button" id="stockEditCancel">إلغاء</button></div></form></dialog>
 <script>
 /* =========================================================
@@ -676,7 +694,8 @@ const baseExperiments=experiments.slice();
 experiments.push(...customExperiments);
 experiments=experiments.filter(e=>!removedExperiments.includes(expKey(e)));
 
-function expKey(e){return [e.n,e.s,e.y].join('||')}
+function legacyExpKey(e){return [e.n,e.s,e.y].join('||')}
+function expKey(e){return currentUser?.inviteId?localExperimentKey(e):legacyExpKey(e);}
 
 const courses={
 'السنة الأولى المشتركة':{
@@ -1509,7 +1528,7 @@ alert('تعذر الاستيراد: '+e.message+'\nPDF المصوّر يحتاج
 
 let plans=[],settings={};
 const defaults={school:'ثانوية عبادة بن الصامت بصعبان',education:'تعليم عسير',year:'1448–1449هـ',owner:'',principal:'',logo:'',dark:false};
-function loadState(){preps=get('preps');stock=get('stock');completed=get('completed');customExperiments=get('experiments');removedExperiments=get('removedExperiments');lossReports=get('lossReports');openCloseLogs=get('openCloseLogs');plans=get('plans');settings={...defaults,...(localGuest?{school:'',education:''}:{}),...get('settings',{})};experiments=baseExperiments.concat(customExperiments).filter(e=>!removedExperiments.includes(expKey(e)));applySettings();}
+function loadState(){preps=get('preps');stock=get('stock');completed=get('completed');customExperiments=get('experiments');removedExperiments=get('removedExperiments');lossReports=get('lossReports');openCloseLogs=get('openCloseLogs');plans=get('plans');settings={...defaults,...(localGuest?{school:'',education:''}:{}),...get('settings',{})};experiments=localGuest?localExperimentsFromState():baseExperiments.concat(customExperiments).filter(e=>!removedExperiments.includes(expKey(e)));applySettings();}
 function applySettings(){document.body.classList.toggle('dark',!!settings.dark);document.querySelector('header p').textContent=[settings.school,settings.education,settings.year].join(' · ');for(const [id,k] of Object.entries({schoolName:'school',educationName:'education',academicYear:'year',labOwner:'owner',principal:'principal'}))$(id).value=settings[k]||'';$('darkMode').checked=!!settings.dark;}
 $('settingsForm').onsubmit=async e=>{e.preventDefault();const f=$('logoFile').files[0];if(f){if(!['image/png','image/jpeg'].includes(f.type)||f.size>500000)return alert('اختر صورة PNG أو JPEG أقل من 500 كيلوبايت');settings.logo=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});}for(const [id,k] of Object.entries({schoolName:'school',educationName:'education',academicYear:'year',labOwner:'owner',principal:'principal'}))settings[k]=$(id).value;settings.dark=$('darkMode').checked;put('settings',settings);applySettings();render();};
 $('planForm').onsubmit=e=>{e.preventDefault();plans.push({id:crypto.randomUUID(),week:$('week').value,year:$('planYear').value,term:$('planTerm').value,subject:$('planSubject').value,activity:$('planActivity').value,notes:$('planNotes').value});put('plans',plans);$('planActivity').value='';$('planNotes').value='';render();};
@@ -1817,6 +1836,8 @@ function guestAccessUI(){
   $('guestPanel').hidden=localGuest||!currentUser;
   for(const id of ['syncBtn','changePasswordBtn'])$(id).hidden=localGuest;
   $('ownerWorkspace').classList.toggle('is-local-guest',localGuest);
+  $('guestExpTools').hidden=!localGuest;
+  if(!currentUser||!localGuest){$('guestExpStatus').textContent='';if($('guestExpEditor').open)$('guestExpEditor').close();}
   $('guestResume').hidden=!guestGrant();
  $('reportStorageNote').textContent=localGuest?'هذه النسخة محفوظة في هذا المتصفح فقط. احتفظ بنسخة احتياطية من عملك.':'البيانات محفوظة محليًا ومزامنة مع السحابة عند تسجيل الدخول. يُنصح بالاحتفاظ بنسخة احتياطية دورية.';
 }
@@ -1898,7 +1919,111 @@ async function guestList(){
  }
  }catch(e){guestAdminMessage(e.message);}
 }
+const experimentCopyKind='school-lab-experiments-copy-v1';
+const allowedTerms=['الفصل الأول','الفصل الثاني'];
+function copyExperimentFields(row){
+  if(!row||typeof row!=='object')return null;
+  const field=(k,max)=>typeof row[k]==='string'?row[k].trim().slice(0,max):'';
+  const n=field('n',250),y=field('y',110),raw=field('s',110),s=subjectForLegacy(raw,y);
+  const term=field('term',35);
+  if(!n||!y||!s||!raw)return null;
+  return {n,s,y,term:allowedTerms.includes(term)?term:'',t:field('t',130),tools:field('tools',4000)};
+}
+function localExperimentKey(e){
+  const f=s=>String(s??'').normalize('NFKC').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();
+  return 'v23:'+JSON.stringify([f(e.n),f(subjectForLegacy(e.s,e.y)),f(e.y),f(e.term)]);
+}
+function removedInLocal(e,removed){
+  // V22 stored legacy tombstones without the term. Carry them forward.
+  return removed.includes(localExperimentKey(e))||removed.includes(legacyExpKey(e));
+}
+function localExperimentsFromState(){
+  const found=new Map();
+  for(const e of baseExperiments)if(!removedInLocal(e,removedExperiments))found.set(localExperimentKey(e),e);
+  for(const e of customExperiments)found.set(localExperimentKey(e),e);
+  return [...found.values()];
+}
+function guestExperimentNote(message){$('guestExpStatus').textContent=message;}
+function saveGuestExperiments(){
+  if(!localGuest||!currentUser?.inviteId)throw Error('افتح نسختك المحلية أولًا.');
+  put('removedExperiments',removedExperiments);
+  put('experiments',customExperiments);
+  experiments=localExperimentsFromState();
+  render();
+}
+let localEdit=null;
+function initGuestExperiments(){
+ const legacyEdit=window.editExperiment,legacyRemove=window.deleteExperiment;
+ window.editExperiment=i=>{
+  if(!localGuest)return legacyEdit(i);
+  const e=experiments[i];if(!e||!currentUser?.inviteId||$('ownerWorkspace').inert)return;
+  localEdit={owner:currentUser.id,ref:e};
+  for(const k of ['n','s','y','term','tools'])$('gEdit_'+k).value=e[k]||'';
+  $('guestExpEditor').showModal();
+ };
+ window.deleteExperiment=i=>{
+  if(!localGuest)return legacyRemove(i);
+  const e=experiments[i];if(!currentUser?.inviteId||$('ownerWorkspace').inert||!e||!confirm('حذف «'+e.n+'» من نسختك المحلية فقط؟'))return;
+  const k=localExperimentKey(e);removedExperiments=[...new Set([...removedExperiments,k])];
+  customExperiments=customExperiments.filter(x=>localExperimentKey(x)!==k);
+  saveGuestExperiments();guestExperimentNote('حُذفت من متصفحك فقط.');
+ };
+ $('gEditCancel').onclick=()=>$('guestExpEditor').close();
+ $('guestExpEditor').addEventListener('close',()=>{localEdit=null;});
+ $('guestExperimentForm').onsubmit=ev=>{
+  ev.preventDefault();
+  if(!localGuest||!localEdit||currentUser?.id!==localEdit.owner||$('ownerWorkspace').inert)return;
+  const e=localEdit.ref;
+  if(!experiments.includes(e)){guestExperimentNote('تغيّرت المكتبة. أعد فتح التجربة.');$('guestExpEditor').close();return;}
+  const field=k=>$('gEdit_'+k).value;
+  const neu=copyExperimentFields({n:field('n'),s:field('s'),y:field('y'),term:field('term'),tools:field('tools'),t:e.t});
+  if(!neu)return alert('الاسم والمادة والصف حقول مطلوبة.');
+  const k=localExperimentKey(e),next=localExperimentKey(neu);
+  if(experiments.some(x=>x!==e&&localExperimentKey(x)===next))return alert('توجد تجربة مطابقة بالفعل.');
+  removedExperiments=[...new Set([...removedExperiments,k])];
+  customExperiments=customExperiments.filter(x=>localExperimentKey(x)!==k);
+  customExperiments.push({...neu,custom:true});
+  saveGuestExperiments();$('guestExpEditor').close();
+  guestExperimentNote('حُفظ التعديل على هذا المتصفح فقط.');
+ };
+ $('guestExpCopyOut').onclick=()=>{
+  if(localGuest||!currentUser||$('ownerWorkspace').inert)return;
+  const rows=uniqueReportExperiments(experiments).map(copyExperimentFields).filter(Boolean);
+  if(!rows.length){guestAdminMessage('المكتبة فارغة.');return;}
+  if(rows.length>2500){guestAdminMessage('النسخة أكبر من حد الاستيراد (٢٥٠٠ تجربة).');return;}
+  const content=JSON.stringify({kind:experimentCopyKind,experiments:rows},null,2);
+  if(new Blob([content]).size>8*1024*1024){guestAdminMessage('ملف التجارب أكبر من حد الاستيراد.');return;}
+  downloadFile(content,'نسخة مكتبة التجارب للمدعو.json','application/json;charset=utf-8');
+  guestAdminMessage('تم تنزيل نسخة التجارب فقط. أرسلها للمدعو، ثم يفتحها من صفحة «التجارب العملية».');
+ };
+ $('guestExpCopyIn').onchange=async ev=>{
+  const el=ev.target,f=el.files[0],scope=currentUser?.id;el.value='';
+  if(!localGuest||!currentUser?.inviteId||$('ownerWorkspace').inert||!f)return;
+  try{
+   if(f.size>8*1024*1024)throw Error('يتجاوز الملف ٨ ميغابايت.');
+   const obj=JSON.parse(await f.text());
+   if(obj?.kind!==experimentCopyKind||!Array.isArray(obj.experiments)||obj.experiments.length>2500)throw Error('اختر ملف «نسخة مكتبة التجارب للمدعو».');
+   if(!localGuest||currentUser?.id!==scope||$('ownerWorkspace').inert)return;
+   const rows=obj.experiments.map(copyExperimentFields).filter(Boolean);
+   if(!rows.length)throw Error('لا توجد تجارب صالحة في الملف.');
+   const keys=new Set(experiments.map(localExperimentKey)),added=[];
+   for(const e of rows){
+    const k=localExperimentKey(e);
+    if(keys.has(k)||removedInLocal(e,removedExperiments))continue;
+    keys.add(k);added.push({...e,custom:true});
+   }
+   if(!added.length){guestExperimentNote('لا توجد تجارب جديدة. بقيت تعديلاتك كما هي.');return;}
+   if(!confirm('إضافة '+added.length+' تجربة إلى متصفحك؟ لن يُستبدل عملك الحالي.'))return;
+   customExperiments=customExperiments.concat(added);
+   saveGuestExperiments();
+   $('filterSubject').value='الكل';$('expSearch').value='';render();
+   guestExperimentNote('أُضيفت '+added.length+' تجربة إلى نسختك المحلية.');
+  }catch(e){guestExperimentNote(e?.name==='QuotaExceededError'?'مساحة المتصفح غير كافية للاستيراد.':('تعذّر الاستيراد: '+e.message));}
+ };
+}
+
 function initGuest(){
+ initGuestExperiments();
  $('guestEnter').onclick=()=>void guestEnter($('guestInvite').value,true);
  $('guestResume').onclick=()=>void guestEnter('',true);
  $('guestInvite').onkeydown=e=>{if(e.key==='Enter')$('guestEnter').click();};
