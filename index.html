@@ -285,6 +285,43 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 </form>
 </details>
 
+<style>
+#labBooks26[hidden],#bkReview26[hidden]{display:none!important}
+#labBooks26 input[type=checkbox]{width:auto;min-height:0}
+#labBooks26 textarea{resize:vertical}
+#labBooks26 .actionbar26{display:flex;gap:.5rem;flex-wrap:wrap}
+#labBooks26 .item{overflow-wrap:anywhere}
+</style>
+<details class="item no-print" id="labBooks26" hidden>
+ <summary><b>📚 مكتبة كتب العلوم (PDF)</b></summary>
+ <p class="muted">أضف الكتاب، ثم اختره واضغط «استخراج التجارب». ملفات الكتب تبقى في هذا المتصفح فقط ولا تُرسل للمدعوين. التجارب التي تحفظها تدخل مكتبتك المعتادة.</p>
+ <label for="bkFile26">اختر كتاب PDF</label>
+ <input id="bkFile26" type="file" accept=".pdf,application/pdf">
+ <div class="row">
+  <div><label for="bkYear26">الصف</label><select id="bkYear26"><option value="السنة الأولى المشتركة">أول ثانوي</option><option value="السنة الثانية – المسار العام">ثاني ثانوي</option><option value="السنة الثالثة – المسار العام">ثالث ثانوي</option></select></div>
+  <div><label for="bkTerm26">الفصل الدراسي</label><select id="bkTerm26"><option>الفصل الأول</option><option>الفصل الثاني</option></select></div>
+ </div>
+ <label for="bkSubject26">المادة</label><select id="bkSubject26"></select>
+ <button type="button" class="btn primary" id="bkAdd26">حفظ الكتاب في المكتبة</button>
+ <hr>
+ <label for="bkList26">الكتب المحفوظة</label><select id="bkList26"></select>
+ <div class="actionbar26">
+ <button type="button" class="btn primary" id="bkScan26">استخراج التجارب</button>
+ <button type="button" class="btn secondary" id="bkDownload26">تنزيل الكتاب</button>
+ <button type="button" class="btn secondary" id="bkDelete26">حذف الكتاب</button>
+ </div>
+ <p id="bkStatus26" class="muted" aria-live="polite" role="status"></p>
+ <section id="bkReview26" hidden>
+  <h3>مراجعة التجارب قبل الإضافة</h3>
+  <p class="muted">راجع الاسم والمواد مع المصدر. بعض الكتب تعرض النص بترتيب مختلف، وقد لا تُستخرج كل المواد تلقائيًا. حقول المواد المقترحة ليست قائمة كاملة إلا بعد المراجعة.</p>
+  <div id="bkRows26"></div>
+  <div class="actionbar26">
+   <button type="button" class="btn secondary" id="bkManual26">إضافة سطر يدوي</button>
+   <button type="button" class="btn primary" id="bkSave26">حفظ التجارب المحددة</button>
+  </div>
+ </section>
+</details>
+
 <details class="item no-print" id="ecologyGuideV25" hidden>
 <summary><b>📗 إضافة تجارب دليل علم البيئة</b></summary>
 <p class="muted">أول ثانوي · الفصل الثاني حسب خطة البرنامج. اختر التجارب التي تريد إضافتها. التجارب الموجودة لن تُستبدل.</p>
@@ -515,7 +552,7 @@ const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(cacheKey(k)))??d
 let baseline={}, dirty=new Set();
 function put(k,v){if(!currentUser)return;localStorage.setItem(cacheKey(k),JSON.stringify(v));if(localGuest)return;dirty.add(k);localStorage.setItem(cacheKey('dirty'),JSON.stringify([...dirty]));if(cloudReady)queueCloudSave(k);}
 function setCloudStatus(msg){$('cloudStatus').textContent=msg;}
-function showLogin(show){if(!show&&currentUser&&!localGuest)ownerRendered=true;guestAccessUI();$('loginScreen').style.display=show?'flex':'none';$('ownerWorkspace').inert=show;if(show)perfClear();else if(!$('performance').classList.contains('hidden'))void perfRefresh();}
+function showLogin(show){if(show)bkClearScope26();if(!show&&currentUser&&!localGuest)ownerRendered=true;guestAccessUI();$('loginScreen').style.display=show?'flex':'none';$('ownerWorkspace').inert=show;bkAccess26();if(show)perfClear();else if(!$('performance').classList.contains('hidden'))void perfRefresh();}
 function loginMessage(msg,type=''){$('loginMessage').textContent=msg;$('loginMessage').className=type;}
 function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
 function same(a,b){return JSON.stringify(canonical(a??null))===JSON.stringify(canonical(b??null));}
@@ -2135,6 +2172,247 @@ function ecologyAddSelectedV25(){
  note.textContent='تمت إضافة '+add.length.toLocaleString('ar-SA')+' من تجارب الدليل. لم تُستبدل التجارب الموجودة.';
 }
 
+const BOOK26_VERIFIED='9e819d1fe93c584f2ac05567bc7fbfe77d31070426dd692c7369b4d8fc7e925f';
+const BOOK26_LIMIT=40*1024*1024;
+let bkScope26=null,bkToken26=0,bkBusy26=false,bkCurrent26=null;
+const bkOwn26=()=>currentUser&&!localGuest&&!$('ownerWorkspace').inert;
+const bkNote26=m=>{$('bkStatus26').textContent=m;};
+function bkAliases26(){
+ setSubjectOptions('bkSubject26',$('bkYear26').value,$('bkSubject26').value,$('bkTerm26').value);
+}
+function bkOpen26(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('school_lab_book_library_26',1);
+  req.onupgradeneeded=()=>{const store=req.result.createObjectStore('books',{keyPath:'key'});store.createIndex('owner','owner');};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  req.onblocked=()=>reject(Error('أغلق نسخ المختبر الأخرى ثم أعد المحاولة.'));
+ });
+}
+async function bkTx26(mode,task){
+ const db=await bkOpen26();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('books',mode),req=task(tx.objectStore('books'));
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>reject(tx.error||req.error);
+ });}finally{db.close();}
+}
+function bkReset26(){
+ bkCurrent26=null;$('bkRows26').replaceChildren();$('bkReview26').hidden=true;
+}
+function bkControls26(){
+ for(const id of ['bkAdd26','bkList26','bkScan26','bkDownload26','bkDelete26','bkSave26','bkManual26']){
+  $(id).disabled=bkBusy26||(['bkScan26','bkDownload26','bkDelete26'].includes(id)&&!$('bkList26').value);
+ }
+}
+async function bkRefresh26(preferred){
+ if(!bkOwn26()||!bkScope26)return;
+ const scope=bkScope26,token=bkToken26;
+ const owner=IDBKeyRange.bound([scope,''],[scope,'\uffff']);
+ const rows=await bkTx26('readonly',s=>s.getAllKeys(owner));
+ const summaries=await bkTx26('readonly',s=>{
+  const query=s.getAll(IDBKeyRange.bound([scope,'meta:'],[scope,'meta:\uffff']));
+  return query;
+ });
+ if(scope!==bkScope26||token!==bkToken26)return;
+ const el=$('bkList26'),sel=preferred||el.value;
+ el.replaceChildren();
+ if(!summaries.length){el.append(new Option('لا توجد كتب محفوظة',''));}
+ for(const row of summaries.sort((a,b)=>a.name.localeCompare(b.name,'ar'))){
+  if(rows.some(k=>k[1]==='pdf:'+row.id))el.append(new Option(row.name+' · '+row.subject+' · '+row.term,row.id));
+ }
+ if([...el.options].some(x=>x.value===sel))el.value=sel;
+ bkControls26();
+}
+function bkClearScope26(){
+ bkScope26=null;bkToken26++;bkBusy26=false;
+ $('bkList26').replaceChildren();$('bkFile26').value='';
+ bkReset26();bkNote26('');bkControls26();
+}
+function bkAccess26(){
+ const panel=$('labBooks26'),scope=(!localGuest&&currentUser)?currentUser.id:null;
+ const wasInert=$('ownerWorkspace').inert;
+ panel.hidden=!scope;
+ if(scope!==bkScope26||wasInert){panel.open=false;bkClearScope26();bkScope26=scope;}
+}
+async function bkRun26(work){
+ if(bkBusy26||!bkOwn26()||!bkScope26)return;
+ const token=++bkToken26,scope=bkScope26,valid=()=>token===bkToken26&&scope===bkScope26&&bkOwn26();
+ bkBusy26=true;bkControls26();
+ try{await work(valid,scope);}catch(e){if(valid())bkNote26(e?.name==='QuotaExceededError'?'مساحة المتصفح غير كافية. احذف كتابًا أو اختر ملفًا أصغر.':(e?.message||'تعذر إكمال العملية.'));}
+ finally{if(valid()){bkBusy26=false;bkControls26();}}
+}
+async function bkAddFile26(valid,scope){
+ const file=$('bkFile26').files[0];
+ let subject=$('bkSubject26').value,year=$('bkYear26').value,term=$('bkTerm26').value;
+ if(!file||!/\.pdf$/i.test(file.name))throw Error('اختر كتابًا بصيغة PDF.');
+ if(!subject)throw Error('اختر المادة أولًا.');
+ if(file.size<5||file.size>BOOK26_LIMIT)throw Error('حجم الملف المسموح حتى ٤٠ ميغابايت.');
+ if(await file.slice(0,5).text()!=='%PDF-')throw Error('الملف ليس PDF صالحًا.');
+ bkNote26('جاري حفظ الكتاب…');
+ const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+ const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+ if(!valid())return;
+ if(hash===BOOK26_VERIFIED){
+  subject='علم البيئة';year='السنة الأولى المشتركة';term='الفصل الثاني';
+  $('bkYear26').value=year;$('bkTerm26').value=term;bkAliases26();$('bkSubject26').value=subject;
+ }
+ const id=hash+'|'+JSON.stringify([year,term,subject]),name=file.name.slice(0,200);
+ await bkTx26('readwrite',s=>{
+  s.put({key:[scope,'pdf:'+id],file});
+  return s.put({key:[scope,'meta:'+id],id,name,hash,subject,year,term});
+ });
+ if(!valid())return;
+ $('bkFile26').value='';bkReset26();await bkRefresh26(id);
+ if(valid())bkNote26('حُفظ الكتاب تحت «'+subject+'» في هذا المتصفح. اضغط «استخراج التجارب».');
+}
+async function bkRead26(scope,id,withPDF=true){
+ if(!id)throw Error('اختر كتابًا من القائمة.');
+ const meta=await bkTx26('readonly',s=>s.get([scope,'meta:'+id]));
+ if(!meta)throw Error('لم يعد الكتاب موجودًا.');
+ if(!withPDF)return meta;
+ const data=await bkTx26('readonly',s=>s.get([scope,'pdf:'+id]));
+ if(!data?.file)throw Error('تعذر فتح ملف الكتاب.');
+ return {...meta,file:data.file};
+}
+function bkNorm26(v){
+ return String(v??'').normalize('NFKC').replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u0640\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/\s+/g,' ').trim();
+}
+function bkPdfLines26(items){
+ const sorted=items.filter(t=>typeof t.str==='string'&&t.str.trim()&&t.transform).map(t=>({v:t.str,x:t.transform[4],y:t.transform[5],w:t.width||0})).sort((a,b)=>b.y-a.y);
+ const groups=[];
+ for(const token of sorted){
+  let row=groups[groups.length-1];
+  if(!row||Math.abs(row.y-token.y)>2.7){row={y:token.y,items:[]};groups.push(row);}
+  row.items.push(token);
+ }
+ return groups.flatMap(row=>{
+  const xs=row.items.sort((a,b)=>a.x-b.x), chunks=[];
+  for(const t of xs){const c=chunks.at(-1),last=c?.at(-1);if(!last||t.x-last.x-last.w>30)chunks.push([t]);else c.push(t);}
+  return chunks.reverse().map(c=>({text:(c.some(w=>/[\u0600-\u06ff]/.test(w.v))?[...c].reverse():c).map(t=>t.v).join(' ').trim(),x:c[0].x}));
+ });
+}
+const bkTerms26=[['ورق رسم بياني',/ورق (?:رسم )?بياني/],['آلة حاسبة',/الة حاسبة/],['مسطرة',/مسطرة/],['قلم',/\bpen\b|قلم/],['أقلام ملوّنة',/اقلام ملون/],['ممحاة',/ممحاة/],['شريط لاصق',/شريط لاصق/],['ساعة توقيت',/ساعة توقيت/],['ميزان',/ميزان/],['مخبار مدرّج',/مخبار مدرج/],['كأس مدرّج',/كاس مدرج/],['عدسة مكبّرة',/عدسة مكبر/],['مرآة',/مراة/],['مغناطيس',/مغناطيس/],['مقياس حرارة',/مقياس حرارة|ميزان حرارة/],['بطاريات',/بطاري/],['مصباح',/مصباح|مصابيح/],['أسلاك توصيل',/اسلاك توصيل/],['ماء',/(?:^| )ماء(?: |[ .،؛]|$)/],['ملح الطعام',/ملح الطعام/],['سكر',/(?:^| )سكر(?: |[ .،؛]|$)/],['رمل',/(?:^| )رمل(?: |[ .،؛]|$)/],['بذور',/بذور/],['أوعية زجاجية',/اوعية زجاجية/],['قطّارة',/قطارة/],['ورق تباع الشمس',/ورق(?:ة)? تباع الشمس/],['مقص',/مقص/],['كرتون',/كرتون/],['زجاجة بلاستيكية',/زجاج(?:ة|ات) بلاستيكي/]];
+function bkSafeTools26(lines){
+ const n=lines.map(x=>({...x,n:bkNorm26(x.text)}));
+ const i=n.findIndex(x=>/(?:المواد|املواد|الموا د|املو ا د).{0,16}(?:الادوات|االدوات)|(?:الادوات|االدوات).{0,16}(?:المواد|املواد)|^materials(?: and equipment)?$/i.test(x.n));
+ if(i<0)return '';
+ const text=[];
+ for(const x of n.slice(i+1,i+30)){
+  if(Math.abs(x.x-n[i].x)>195)continue;
+  if(/خطوات العمل|طريقة العمل|الفرضية|احتياطات السلا|احتياطات السال|التحليل|procedure/i.test(x.n))break;
+  text.push(x.n.replace(/^\d+[.)-]\s*/, ''));
+ }
+ const bundle=text.join(' ، ');
+ return bkTerms26.filter(([,regex])=>regex.test(bundle)).map(([label])=>label).join('؛ ');
+}
+function bkCandidate26(lines,page,total){
+ const n=lines.slice(0,22).map(x=>bkNorm26(x.text));
+ if(n.some(x=>/قائمة المحتويات|فهرس المحتويات|^المحتويات$|table of contents/i.test(x)))return null;
+ const exact=/^(?:تجرب[ةه]|جتربة|تجربة معملية|تجربة عملية|تجربة مصغرة|تجربة استهلالية|تجربة مبنية|مختبر تحليل البيانات|lab experiment|experiment)(?:\s*(?:\d+(?:\s*[-–ـ.]\s*\d+)?))?\s*[:：.–\-]?\s*(.*)$/i;
+ const separated=/^(?:تجرب[ةه]|جتربة|تجربة (?:عملية|معملية)|experiment)(?:\s*\d+(?:\s*[-–ـ.]\s*\d+)?)?$/i;
+ const usable=v=>v.length>=5&&v.length<=145&&/[\p{L}]{2}/u.test(v)&&!/[.…]{3}|[�]{1,}|^(?:صمم بنفسك|تجربة مبنية|دليل التجارب|تجربة استهلالية|تجربة مصغرة|تجر[بي]|تجرب[ةه]\s*\d|الفصل|صفحة|طريقة العمل|المواد|الادوات|ملخص|النشاط|خطوات العمل|احتياطات|الاهداف|المشكلة)/i.test(v);
+ for(let i=0;i<n.length;i++){
+  if(!exact.test(n[i]))continue;
+  let t=n[i].match(exact)[1].trim();
+  const possible=[i+1,i-1,i+2,i-2].filter(j=>j>=0&&j<n.length).map(j=>n[j]);
+  if(!usable(t)||separated.test(n[i]))t=possible.find(v=>usable(v)&&/[؟?]$/.test(v))||possible.find(usable)||'';
+  if(usable(t))return {name:t,tools:'',page};
+ }
+ return null;
+}
+function bkPlainKey26(name,subject,year){
+ return [name,subject,year].map(x=>bkNorm26(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()).join('|');
+}
+async function bkExtract26(book,valid){
+ if(book.hash===BOOK26_VERIFIED){
+  return ecologyGuideRowsV25.map((r,i)=>({name:r.n,tools:r.tools,page:[20,24,28,32,35][i]}));
+ }
+ if(!window.pdfjsLib)throw Error('تعذر تحميل قارئ PDF. تحقق من الاتصال ثم أعد المحاولة.');
+ const loading=pdfjsLib.getDocument({data:await book.file.arrayBuffer(),isEvalSupported:false,enableXfa:false,stopAtErrors:false});
+ try{
+  const doc=await loading.promise;
+  if(doc.numPages>450)throw Error('الكتاب يزيد على ٤٥٠ صفحة. قسّمه إلى أجزاء أصغر قبل الاستخراج.');
+  const candidates=[],seen=new Set();let textPages=0,prior=null;
+  for(let i=1;i<=doc.numPages;i++){
+   if(!valid())return [];
+   if(i===1||i%8===0)bkNote26('جاري قراءة الصفحة '+i+' من '+doc.numPages+'…');
+   const p=await doc.getPage(i),content=await p.getTextContent(),lines=bkPdfLines26(content.items);
+   if(lines.length>=4)textPages++;
+   const candidate=bkCandidate26(lines,i,doc.numPages),tools=bkSafeTools26(lines);
+   if(candidate){const k=bkPlainKey26(candidate.name,book.subject,book.year);if(!seen.has(k)){seen.add(k);candidate.tools=tools;candidates.push(candidate);prior=candidate;}}
+   else if(prior&&prior.page===i-1&&!prior.tools&&tools)prior.tools=tools;
+   p.cleanup();
+   if(candidates.length>=150)break;
+  }
+  if(!textPages)bkNote26('الملف يبدو مصوّرًا ولا يحتوي نصًا كافيًا. أضف التجارب يدويًا أو ارفع نسخة بنص قابل للتحديد.');
+  else if(!candidates.length)bkNote26('لم يتعرّف البرنامج على عناوين التجارب تلقائيًا. أضفها يدويًا من أسفل أو جرّب دليل التجارب العملية.');
+  else bkNote26('ظهرت '+candidates.length+' تجربة محتملة. راجع الأسماء والمواد قبل الحفظ.');
+  return candidates;
+ }finally{await loading.destroy();}
+}
+function bkAddRow26(row={}){
+ const host=$('bkRows26'),box=document.createElement('div');box.className='item';box.dataset.bkRow='1';
+ const field=(label,tag,value,max,attr)=>{const l=document.createElement('label'),input=document.createElement(tag);l.textContent=label;input.value=value;input.setAttribute('aria-label',label);input.setAttribute('data-bkf',attr);if(max)input.maxLength=max;l.append(input);return l;};
+ const check=document.createElement('input');check.type='checkbox';check.checked=true;check.setAttribute('aria-label','اختيار هذه التجربة للحفظ');check.dataset.bkf='selected';
+ const source=document.createElement('p');source.className='muted';source.textContent=row.page?'صفحة PDF: '+row.page:'سطر مضاف يدويًا';
+ box.dataset.page=row.page||'';
+ box.append(check,field('اسم التجربة','input',row.name||'',250,'name'),field('المواد والأدوات','textarea',row.tools||'',4000,'tools'),source);
+ host.append(box);return box;
+}
+async function bkScanSelected26(valid,scope){
+ const id=$('bkList26').value;bkReset26();bkNote26('جاري فتح الكتاب…');
+ const book=await bkRead26(scope,id);if(!valid())return;
+ const rows=await bkExtract26(book,valid);if(!valid())return;
+ bkCurrent26={id,name:book.name,subject:book.subject,year:book.year,term:book.term};
+ for(const row of rows)bkAddRow26(row);
+ $('bkReview26').hidden=false;
+ if(book.hash===BOOK26_VERIFIED)bkNote26('ظهرت تجارب الدليل الخمس. راجعها ثم احفظ المحدد.');
+}
+function bkSaveRows26(){
+ if(!bkOwn26()||bkBusy26||!bkCurrent26||bkCurrent26.id!==$('bkList26').value)return;
+ if(activeSync){bkNote26('انتظر انتهاء المزامنة ثم أعد المحاولة.');return;}
+ const b=bkCurrent26, seen=new Set(experiments.map(x=>bkPlainKey26(x.n,subjectForLegacy(x.s,x.y),x.y)));
+ const add=[];let dup=0,empty=0;
+ for(const el of $('bkRows26').querySelectorAll('[data-bk-row]')){
+  const val=x=>el.querySelector('[data-bkf="'+x+'"]');
+  if(!val('selected').checked)continue;
+  const n=val('name').value.trim().slice(0,250),tools=val('tools').value.trim().slice(0,4000);
+  if(!n){empty++;continue;}
+  const k=bkPlainKey26(n,b.subject,b.year);if(seen.has(k)){dup++;continue;}
+  const page=Number(el.dataset.page);
+  const source='كتاب: '+b.name.slice(0,96)+(page?' · صفحة PDF '+page:'');
+  const row={n,tools,s:b.subject,y:b.year,term:b.term,t:source,custom:true};
+  if(removedExperiments.includes(legacyExpKey(row))){dup++;continue;}
+  seen.add(k);add.push(row);
+ }
+ if(!add.length){bkNote26(dup?'التجارب المحددة موجودة سابقًا أو حُذفت من قبل. لم يتغير شيء.':empty?'أدخل أسماء التجارب المحددة.':'حدّد تجربة واحدة على الأقل.');return;}
+ const next=customExperiments.concat(add);
+ try{put('experiments',next);}catch(e){bkNote26('تعذر حفظ القائمة. تحقّق من مساحة التخزين.');return;}
+ customExperiments=next;experiments=experiments.concat(add);
+ $('filterSubject').value=b.subject;$('expSearch').value='';render();
+ bkNote26('حُفظت '+add.length+' تجربة.'+(dup?' تم تجاوز '+dup+' تجربة موجودة أو محذوفة.':'')+(empty?' تم تجاهل '+empty+' سطر بلا اسم.':''));
+}
+function bkInit26(){
+ bkAliases26();
+ for(const id of ['bkYear26','bkTerm26'])$(id).onchange=bkAliases26;
+ $('labBooks26').ontoggle=()=>{if($('labBooks26').open&&bkOwn26())void bkRun26(async()=>{await bkRefresh26();});};
+ $('bkList26').onchange=()=>{bkReset26();bkNote26('');bkControls26();};
+ $('bkAdd26').onclick=()=>void bkRun26(bkAddFile26);
+ $('bkScan26').onclick=()=>void bkRun26(bkScanSelected26);
+ $('bkDownload26').onclick=()=>void bkRun26(async(valid,scope)=>{
+  const b=await bkRead26(scope,$('bkList26').value);if(!valid())return;
+  const url=URL.createObjectURL(b.file),a=document.createElement('a');a.href=url;a.download=b.name;a.rel='noopener';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ });
+ $('bkDelete26').onclick=()=>void bkRun26(async(valid,scope)=>{
+  const id=$('bkList26').value;if(!id||!confirm('حذف ملف الكتاب من هذا المتصفح؟ التجارب المحفوظة لن تتأثر.'))return;
+  await bkTx26('readwrite',s=>{s.delete([scope,'pdf:'+id]);return s.delete([scope,'meta:'+id]);});
+  if(!valid())return;
+  bkReset26();await bkRefresh26();if(valid())bkNote26('حُذف الكتاب فقط.');
+ });
+ $('bkManual26').onclick=()=>bkAddRow26().querySelector('[data-bkf="name"]').focus();
+ $('bkSave26').onclick=bkSaveRows26;
+}
+
 function initGuest(){
  $('ecologyGuideV25').ontoggle=()=>{if($('ecologyGuideV25').open&&!localGuest&&currentUser){$('ecologyStatusV25').textContent='';ecologyPreviewV25();}};
  $('ecologyAddV25').onclick=ecologyAddSelectedV25;
@@ -2168,6 +2446,7 @@ async function startWithInvitations(){
 }
 
 initPerformance();
+bkInit26();
 initGuest();
 
 loadState();
