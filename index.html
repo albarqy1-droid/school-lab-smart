@@ -285,6 +285,14 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 </form>
 </details>
 
+<details class="item no-print" id="ecologyGuideV25" hidden>
+<summary><b>📗 إضافة تجارب دليل علم البيئة</b></summary>
+<p class="muted">أول ثانوي · الفصل الثاني حسب خطة البرنامج. اختر التجارب التي تريد إضافتها. التجارب الموجودة لن تُستبدل.</p>
+<div id="ecologyChoicesV25"></div>
+<button class="btn primary" id="ecologyAddV25" type="button">إضافة التجارب المحددة</button>
+<p class="muted" id="ecologyStatusV25" role="status"></p>
+</details>
+
 <div class="item" style="margin:12px 0">
 <b>📥 استيراد التجارب حسب المادة والصف</b>
 <p class="muted">اختر الصف والفصل والمادة التي ينتمي إليها الملف قبل الاستيراد. إذا كان الملف يحتوي هذه البيانات في أعمدته فسيتم اعتمادها، وإلا ستُستخدم اختياراتك أدناه. لن تُنسب التجارب تلقائيًا إلى الكيمياء.</p>
@@ -1839,6 +1847,9 @@ function guestAccessUI(){
   for(const id of ['syncBtn','changePasswordBtn'])$(id).hidden=localGuest;
   $('ownerWorkspace').classList.toggle('is-local-guest',localGuest);
   $('guestExpTools').hidden=!localGuest;
+  const ecologyGuide=$('ecologyGuideV25');
+  ecologyGuide.hidden=localGuest||!currentUser;
+  if(ecologyGuide.hidden){ecologyGuide.open=false;$('ecologyStatusV25').textContent='';}
   if(!currentUser||!localGuest){$('guestExpStatus').textContent='';if($('guestExpEditor').open)$('guestExpEditor').close();}
   $('guestResume').hidden=!guestGrant();
  $('reportStorageNote').textContent=localGuest?'هذه النسخة محفوظة في هذا المتصفح فقط. احتفظ بنسخة احتياطية من عملك.':'البيانات محفوظة محليًا ومزامنة مع السحابة عند تسجيل الدخول. يُنصح بالاحتفاظ بنسخة احتياطية دورية.';
@@ -2082,7 +2093,51 @@ function refreshSharedExperiments(){
   return task.promise;
 }
 
+
+const ecologyGuideRowsV25=[["كيف تنمو منطقتك الحيوية؟","ص ٢٠","بذور أزهار وحشائش وفاصوليا؛ تربة زراعة معقمة وتربة بديلة (رملية أو طينية أو طُفالية)؛ ماء صنبور؛ صخور صغيرة؛ أقراص بيكربونات الصوديوم؛ زجاجات شفافة سعة لترين؛ غطاء بلاستيكي شفاف؛ هلام ملوّن؛ مروحة كهربائية؛ مصابيح؛ بطاقات فهرسة؛ شريط لاصق شفاف؛ لاصق؛ مقصات؛ كأس مدرّج صغير أو أنابيب اختبار."],["هل تختلف استجابة مناطق المياه العذبة الحيوية للمطر الحمضي؟","ص ٢٤","ماء بركة؛ عينات طحالب؛ رقائق حجر جيري؛ حصى جرانيت؛ عينة مطر حمضي؛ وعاءان زجاجيان كبيران؛ ورق تباع الشمس؛ قطّارة كبيرة أو ماصّة؛ مصدر ضوئي. راجع مسؤول المختبر لاختيار العينة والإشراف على استخدامها."],["كيف يمكنك توضيح نمط نمو جماعة حيوية؟","ص ٢٨","أدوات التسجيل والرسم: أربع أوراق رسم بياني؛ آلة حاسبة؛ أقلام ملوّنة وأقلام تخطيط؛ قلم؛ ممحاة؛ مسطرة؛ شريط لاصق. تجهيز الجزء الخاص بالزراعة يُراجع مع مسؤول المختبر."],["كيف نقيس التنوع الحيوي؟","ص ٣٢","قلم حبر؛ مسطرة؛ ورق رسم بياني؛ أقلام ملوّنة؛ آلة حاسبة."],["كيف نتعلم؟","ص ٣٥–٣٦","قلم رصاص أو تلوين؛ ١٢ نسخة من أحجية المتاهة؛ مشغّل صوت مع سماعات؛ مسجّل صوت؛ ساعة توقيت؛ مرآة."]].map(([n,source,tools])=>({
+ n,s:'علم البيئة',y:'السنة الأولى المشتركة',term:'الفصل الثاني',
+ t:'دليل التجارب العملية لعلم البيئة، طبعة ١٤٤٨هـ · '+source,tools,custom:true
+}));
+function ecologyKeyV25(row){
+ const norm=v=>String(v??'').normalize('NFKC').replace(/[\u0640\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ return [norm(row.n),norm(subjectForLegacy(row.s,row.y)),norm(row.y)].join('|');
+}
+function ecologyExistingV25(){
+ return new Set(experiments.map(ecologyKeyV25));
+}
+function ecologyPreviewV25(){
+ const found=ecologyExistingV25();
+ $('ecologyChoicesV25').innerHTML=ecologyGuideRowsV25.map((row,i)=>{
+  const has=found.has(ecologyKeyV25(row));
+  return `<div class="item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0"><input type="checkbox" value="${i}" style="width:auto;min-height:0;flex:0 0 auto;margin-top:.4em" ${has?'disabled':'checked'}><strong>${esc(row.n)}</strong></label><p class="muted">${esc(row.t)}${has?' · موجودة في مكتبتك':''}</p><p class="muted">${esc(row.tools)}</p></div>`;
+ }).join('');
+ $('ecologyAddV25').disabled=ecologyGuideRowsV25.every(row=>found.has(ecologyKeyV25(row)));
+}
+function ecologyAddSelectedV25(){
+ if(!currentUser||localGuest||$('ownerWorkspace').inert)return;
+ const note=$('ecologyStatusV25');
+ if(activeSync){note.textContent='انتظر اكتمال مزامنة المكتبة، ثم أعد المحاولة.';return;}
+ const selected=new Set(Array.from($('ecologyChoicesV25').querySelectorAll('input:checked:not(:disabled)'),x=>Number(x.value)));
+ const found=ecologyExistingV25();
+ const add=ecologyGuideRowsV25.filter((row,i)=>selected.has(i)&&!found.has(ecologyKeyV25(row)));
+ if(!add.length){note.textContent='حدد تجربة غير موجودة لإضافتها.';return;}
+ const next=customExperiments.concat(add);
+ // A previously deleted exact title can only be restored by selecting it here.
+ const restored=new Set(add.map(legacyExpKey));
+ const tombstones=removedExperiments.filter(key=>!restored.has(key));
+ try{
+  if(tombstones.length!==removedExperiments.length){put('removedExperiments',tombstones);removedExperiments=tombstones;}
+  put('experiments',next);
+ }catch(e){note.textContent='تعذر إكمال الحفظ. حدّث الصفحة وتحقق من مساحة التخزين قبل إعادة المحاولة.';return;}
+ customExperiments=next;experiments=experiments.concat(add);
+ $('filterSubject').value='علم البيئة';$('expSearch').value='';
+ render();ecologyPreviewV25();
+ note.textContent='تمت إضافة '+add.length.toLocaleString('ar-SA')+' من تجارب الدليل. لم تُستبدل التجارب الموجودة.';
+}
+
 function initGuest(){
+ $('ecologyGuideV25').ontoggle=()=>{if($('ecologyGuideV25').open&&!localGuest&&currentUser){$('ecologyStatusV25').textContent='';ecologyPreviewV25();}};
+ $('ecologyAddV25').onclick=ecologyAddSelectedV25;
  $('publishWholeLibrary').onclick=()=>void publishAllExperiments();
  $('guestRefreshLibrary').onclick=()=>void refreshSharedExperiments();
  initGuestExperiments();
