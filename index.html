@@ -197,7 +197,8 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <label for="guestLabel">اسم الدعوة</label><input id="guestLabel" maxlength="60" placeholder="مثال: مختبر المدرسة">
 <div class="actions"><button type="button" class="btn primary" id="guestCreate">إنشاء دعوة محلية</button><button type="button" class="btn secondary" id="guestCopy">نسخ الرابط</button></div>
 <input id="guestIssued" type="text" dir="ltr" readonly hidden aria-label="رابط الدعوة">
-<div class="actions"><button type="button" id="guestExpCopyOut" class="btn secondary">تنزيل نسخة التجارب للمدعو</button></div>
+<div class="actions"><button type="button" id="publishWholeLibrary" class="btn primary">مشاركة مكتبة كل المواد مع المدعوين</button><button type="button" id="guestExpCopyOut" class="btn secondary">تنزيل نسخة التجارب للمدعو</button></div>
+<p class="muted">يشارك الزر نسخة التجارب الحالية فقط، حتى لو اخترت فلتر مادة. تُنزّل تلقائيًا للدعوات الحالية والجديدة عند فتح المختبر. اضغطه مرة أخرى بعد إضافة تجارب جديدة.</p>
 <p id="guestAdminStatus" role="status" aria-live="polite"></p><div id="guestList" class="list"></div>
 </details>
 
@@ -312,6 +313,7 @@ body{font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}header{backgrou
 <div id="guestExpTools" class="item no-print" hidden>
 <b>مكتبة التجارب المحلية</b>
 <p class="muted">التعديل والحذف هنا يؤثران على هذا المتصفح فقط. إذا أرسل المالك نسخة من مكتبته، افتحها هنا. الاستيراد يضيف التجارب الناقصة ولا يستبدل تعديلاتك.</p>
+<div class="actions"><button type="button" class="btn secondary" id="guestRefreshLibrary">تحديث مكتبة المالك المشتركة</button></div>
 <label for="guestExpCopyIn">فتح نسخة التجارب من المالك</label><input type="file" id="guestExpCopyIn" accept=".json,application/json">
 <p role="status" aria-live="polite" id="guestExpStatus"></p>
 </div>
@@ -1888,6 +1890,7 @@ async function guestEnter(code='',elected=false){
   $('guestInvite').value='';loadState();showLogin(false);render();guestAccessUI();
   setCloudStatus('الاستخدام المحلي · لا تُزامن تعديلاتك');loginMessage('');
   clearInterval(guestPulse);guestPulse=setInterval(guestRecheck,120000);
+  void refreshSharedExperiments();
   return true;
  }catch(error){guestAccessUI();loginMessage(error.message||'تعذّر فتح الاستخدام المحلي.','error');return false;}
  finally{guestOpening=false;$('guestEnter').disabled=false;$('guestResume').disabled=false;$('loginBtn').disabled=false;}
@@ -2022,7 +2025,66 @@ function initGuestExperiments(){
  };
 }
 
+let sharedLibraryPull=null;
+async function publishAllExperiments(){
+  const btn=$('publishWholeLibrary');
+  if(localGuest||!currentUser||$('ownerWorkspace').inert||btn.disabled)return;
+  const rows=uniqueReportExperiments(experiments).map(copyExperimentFields).filter(Boolean);
+  if(!rows.length)return guestAdminMessage('لا توجد تجارب يمكن مشاركتها.');
+  if(rows.length>5000||new Blob([JSON.stringify(rows)]).size>4*1024*1024)return guestAdminMessage('المكتبة تتجاوز حد المشاركة.');
+  if(!confirm('إتاحة نسخة من '+rows.length+' تجربة من كل المواد للدعوات الحالية والجديدة؟ لا تُشارك بيانات المختبر الأخرى.'))return;
+  const owner=currentUser.id;
+  btn.disabled=true;guestAdminMessage('جاري تجهيز نسخة المكتبة…');
+  try{
+    const {data,error}=await supabaseClient.rpc('lab_v24_share_experiments',{p_experiments:rows});
+    if(error)throw Error(error.code==='PGRST202'?'شغّل ملف «تفعيل تنزيل مكتبة التجارب» في Supabase أولًا.':error.message);
+    if(!data||data.count!==rows.length)throw Error('تعذّر التحقق من حفظ النسخة.');
+    if(currentUser?.id===owner&&!localGuest)guestAdminMessage('تمت مشاركة '+data.count+' تجربة من جميع المواد. تصل للمدعوين عند فتح المختبر أو تحديث الصفحة.');
+  }catch(e){if(currentUser?.id===owner&&!localGuest)guestAdminMessage(e.message||'تعذّرت مشاركة المكتبة.');}
+  finally{btn.disabled=false;}
+}
+function refreshSharedExperiments(){
+  if(!localGuest||!currentUser?.inviteId||$('ownerWorkspace').inert)return;
+  const g=guestGrant(),scope=currentUser.id;
+  if(!g||g.id!==currentUser.inviteId)return;
+  if(sharedLibraryPull?.scope===scope&&sharedLibraryPull?.id===g.id)return sharedLibraryPull.promise;
+  const task={scope,id:g.id,promise:null};sharedLibraryPull=task;
+  task.promise=(async()=>{
+    try{
+      const last=get('sharedLibraryV24Revision','');
+      const resp=await fetch(SUPABASE_URL+'/rest/v1/rpc/lab_v24_get_experiments',{
+        method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({p_id:g.id,p_device:g.device,p_revision:localUuid.test(last)?last:null}),cache:'no-store',referrerPolicy:'no-referrer'
+      });
+      if(!resp.ok)throw Error('المكتبة المشتركة غير متاحة الآن. نسختك المحفوظة لم تتغير.');
+      const reply=await resp.json();
+      if(!localGuest||currentUser?.id!==scope||currentUser?.inviteId!==g.id||$('ownerWorkspace').inert)return;
+      if(reply?.status==='unchanged'){guestExperimentNote('مكتبة المالك المشتركة موجودة في متصفحك.');return;}
+      if(reply?.status==='not_shared'){guestExperimentNote('لم يشارك المالك مكتبة كاملة بعد.');return;}
+      if(reply?.status!=='ready'||!localUuid.test(reply.revision)||!Array.isArray(reply.experiments)||reply.experiments.length>5000)return;
+      const rows=reply.experiments.map(copyExperimentFields).filter(Boolean);
+      const customKeys=new Set(customExperiments.map(localExperimentKey)),added=[];
+      for(const e of rows){
+        const k=localExperimentKey(e);
+        if(customKeys.has(k)||removedInLocal(e,removedExperiments))continue;
+        customKeys.add(k);added.push({...e,custom:true});
+      }
+      if(added.length){
+        const newer=customExperiments.concat(added);
+        put('experiments',newer);customExperiments=newer;
+        experiments=localExperimentsFromState();render();
+      }
+      put('sharedLibraryV24Revision',reply.revision);
+      guestExperimentNote(added.length?'حُمّلت مكتبة المالك، وأُضيفت '+added.length+' تجربة إلى نسختك المحلية.':'مكتبة المالك موجودة. لم تُستبدل تعديلاتك.');
+    }catch(e){if(localGuest&&currentUser?.id===scope&&currentUser?.inviteId===g.id)guestExperimentNote(e?.name==='QuotaExceededError'?'لا تكفي مساحة المتصفح لتنزيل المكتبة.':e.message);}
+    finally{if(sharedLibraryPull===task)sharedLibraryPull=null;}
+  })();
+  return task.promise;
+}
+
 function initGuest(){
+ $('publishWholeLibrary').onclick=()=>void publishAllExperiments();
+ $('guestRefreshLibrary').onclick=()=>void refreshSharedExperiments();
  initGuestExperiments();
  $('guestEnter').onclick=()=>void guestEnter($('guestInvite').value,true);
  $('guestResume').onclick=()=>void guestEnter('',true);
